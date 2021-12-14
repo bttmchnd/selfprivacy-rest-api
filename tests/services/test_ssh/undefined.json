@@ -38,8 +38,5 @@
         "enable": true,
         "allowReboot": true
     },
-    "timezone": "Europe/Moscow",
-    "sshKeys": [
-        "ssh-rsa KEY test@pc"
-    ]
+    "timezone": "Europe/Moscow"
 }
