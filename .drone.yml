@@ -9,4 +9,5 @@ platform:
 steps:
 - name: test
   commands:
-  - pytest
+  - coverage run -m pytest -q
+  - coverage xml
