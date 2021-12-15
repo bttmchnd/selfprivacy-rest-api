@@ -31,6 +31,7 @@ class AuthorizedClient(testing.FlaskClient):
         kwargs["headers"]["Authorization"] = f"Bearer {self.token}"
         return super().open(*args, **kwargs)
 
+
 class WrongAuthClient(testing.FlaskClient):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -42,15 +43,18 @@ class WrongAuthClient(testing.FlaskClient):
         kwargs["headers"]["Authorization"] = f"Bearer {self.token}"
         return super().open(*args, **kwargs)
 
+
 @pytest.fixture
 def authorized_client(app):
     app.test_client_class = AuthorizedClient
     return app.test_client()
 
+
 @pytest.fixture
 def wrong_auth_client(app):
     app.test_client_class = WrongAuthClient
     return app.test_client()
+
 
 @pytest.fixture
 def runner(app):

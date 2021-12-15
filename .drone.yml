@@ -14,3 +14,6 @@ steps:
 - name: bandit
   commands:
   - bandit -ll -r selfprivacy_api
+- name: formatting
+  commands:
+  - black --check .
