@@ -17,3 +17,9 @@ steps:
 - name: formatting
   commands:
   - black --check .
+- name: sonarqube
+  commands:
+  - sonar-scanner -Dsonar.projectKey=selfprivacy-api -Dsonar.sources=. -Dsonar.host.url=https://sonarqube.inex.dev -Dsonar.login=$TOKEN -Dsonar.branch.name=$DRONE_BRANCH
+  environment:
+    TOKEN:
+      from_secret: inex-sonarqube
