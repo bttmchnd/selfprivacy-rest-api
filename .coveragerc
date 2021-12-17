@@ -1,4 +1,2 @@
 [run]
 source = selfprivacy_api
-[report]
-omit = selfprivacy_api/app.py
