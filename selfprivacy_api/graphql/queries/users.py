@@ -38,7 +38,7 @@ class Users:
                 for user in data["users"]:
                     if user["username"] == username:
                         user = User(data["username"], data["sshKeys"])
-        
+
         return user
 
     all_users: typing.List[User] = strawberry.field(resolver=get_users)

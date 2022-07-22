@@ -108,7 +108,7 @@ class UserMutations:
                 for key in data["ssh"]["rootKeys"]:
                     if key == input.sshKey:
                         data["ssh"]["rootKeys"].remove(key)
-                        
+
                         return UserMutationReturn(
                             success=True,
                             message="SSH key deleted",

@@ -161,7 +161,6 @@ def get_dkim_key(domain):
     return None
 
 
-
 def hash_password(password):
     hashing_command = ["mkpasswd", "-m", "sha-512", password]
     password_hash_process_descriptor = subprocess.Popen(

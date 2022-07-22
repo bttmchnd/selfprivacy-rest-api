@@ -5,11 +5,13 @@ from selfprivacy_api.graphql.mutations.mutation_interface import (
 )
 from enum import Enum
 
+
 @strawberry.enum
 class UserType(Enum):
     NORMAL = "NORMAL"
     PRIMARY = "PRIMARY"
     ROOT = "ROOT"
+
 
 @strawberry.type
 class User:

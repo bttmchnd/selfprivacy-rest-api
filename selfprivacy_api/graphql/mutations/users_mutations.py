@@ -13,6 +13,7 @@ from selfprivacy_api.graphql.mutations.mutation_interface import (
 from selfprivacy_api.utils import WriteUserData, ReadUserData, is_username_forbidden
 from selfprivacy_api.utils import hash_password
 
+
 @strawberry.input
 class UserMutationsInput:
     """Input type for user mutation"""
@@ -127,7 +128,6 @@ class UserMutations:
     def update_user(self, user: UserMutationsInput) -> UserMutationReturn:
         """Update user mutation"""
         hashed_password = hash_password(user.password)
-
 
         with WriteUserData() as data:
             ssh_keys = []
