@@ -14,6 +14,8 @@ def get_users() -> typing.List[User]:
         for user in data["users"]:
             user_list.append(User(**user))
 
+        if data["sshKeys"] not in data:
+            data["sshKeys"] = []
         user_list.append(User(data["username"], data["sshKeys"]))
 
     return user_list
