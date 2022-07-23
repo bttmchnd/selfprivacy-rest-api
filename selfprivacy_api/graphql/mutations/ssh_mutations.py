@@ -5,11 +5,12 @@
 
 import strawberry
 from selfprivacy_api.graphql import IsAuthenticated
-from selfprivacy_api.graphql.common_types.user import User, UserMutationReturn
+from selfprivacy_api.graphql.common_types.user import User, UserMutationReturn, UserType
 
 from selfprivacy_api.utils import (
     WriteUserData,
     ReadUserData,
+    get_user_by_username,
     validate_ssh_public_key,
 )
 
@@ -19,46 +20,47 @@ class SshMutationsInput:
     """Input type for ssh mutation"""
 
     username: str
-    sshKey: str
+    ssh_key: str
 
 
 @strawberry.type
-class UserMutations:
+class SshMutations:
     """Mutations ssh"""
 
     @strawberry.mutation(permission_classes=[IsAuthenticated])
     def create_ssh(self, input: SshMutationsInput) -> UserMutationReturn:
         """Create a new ssh"""
 
+        if not validate_ssh_public_key(input.ssh_key):
+            return UserMutationReturn(
+                success=False,
+                message="Invalid key type. Only ssh-ed25519 and ssh-rsa are supported",
+                code=400,
+                user=get_user_by_username(input.username),
+            )
+
         with WriteUserData() as data:
-            if not validate_ssh_public_key(input.sshKey):
-                return UserMutationReturn(
-                    success=False,
-                    message="Invalid key type. Only ssh-ed25519 and ssh-rsa are supported",
-                    code=400,
-                    user=User(input.username, data["users"][input.username]["sshKeys"]),
-                )
 
             if input.username == data["username"]:
                 if "sshKeys" not in data:
                     data["sshKeys"] = []
                 # Return 409 if key already in array
                 for key in data["sshKeys"]:
-                    if key == input.sshKey:
+                    if key == input.ssh_key:
 
                         return UserMutationReturn(
                             success=False,
                             message="Key already exists",
                             code=409,
-                            user=User(data["username"], data["sshKeys"]),
+                            user=get_user_by_username(input.username),
                         )
-                data["sshKeys"].append(input.sshKey)
+                data["sshKeys"].append(input.ssh_key)
 
                 return UserMutationReturn(
                     success=True,
                     message="New SSH key successfully written",
                     code=201,
-                    user=User(data["username"], data["sshKeys"]),
+                    user=get_user_by_username(input.username),
                 )
 
             if "users" not in data:
@@ -69,22 +71,22 @@ class UserMutations:
                         user["sshKeys"] = []
                     # Return 409 if key already in array
                     for key in user["sshKeys"]:
-                        if key == input.sshKey:
+                        if key == input.ssh_key:
 
                             return UserMutationReturn(
                                 success=False,
                                 message="Key already exists",
                                 code=409,
-                                user=User(user["username"], user["sshKeys"]),
+                                user=get_user_by_username(input.username),
                             )
 
-                    user["sshKeys"].append(input.sshKey)
+                    user["sshKeys"].append(input.ssh_key)
 
                     return UserMutationReturn(
                         success=True,
                         message="New SSH key successfully written",
                         code=201,
-                        user=User(user["username"], user["sshKeys"]),
+                        user=get_user_by_username(input.username),
                     )
 
             return UserMutationReturn(
@@ -106,40 +108,40 @@ class UserMutations:
                     data["ssh"]["rootKeys"] = []
                 # Return 404 if key not in array
                 for key in data["ssh"]["rootKeys"]:
-                    if key == input.sshKey:
+                    if key == input.ssh_key:
                         data["ssh"]["rootKeys"].remove(key)
 
                         return UserMutationReturn(
                             success=True,
                             message="SSH key deleted",
                             code=200,
-                            user=User("root", data["ssh"]["rootKeys"]),
+                            user=get_user_by_username(input.username),
                         )
                 return UserMutationReturn(
                     success=False,
                     message="Key not found",
                     code=404,
-                    user=User("root", data["ssh"]["rootKeys"]),
+                    user=get_user_by_username(input.username),
                 )
             if input.username == data["username"]:
                 if "sshKeys" not in data:
                     data["sshKeys"] = []
                 # Return 404 if key not in array
                 for key in data["sshKeys"]:
-                    if key == input.sshKey:
+                    if key == input.ssh_key:
                         data["sshKeys"].remove(key)
                         return UserMutationReturn(
                             success=True,
                             message="SSH key deleted",
                             code=200,
-                            user=User(data["username"], data["sshKeys"]),
+                            user=get_user_by_username(input.username),
                         )
 
                 return UserMutationReturn(
                     success=False,
                     message="Key not found",
                     code=404,
-                    user=User(data["username"], data["sshKeys"]),
+                    user=get_user_by_username(input.username),
                 )
             if "users" not in data:
                 data["users"] = []
@@ -149,20 +151,20 @@ class UserMutations:
                         user["sshKeys"] = []
                     # Return 404 if key not in array
                     for key in user["sshKeys"]:
-                        if key == input.sshKey:
+                        if key == input.ssh_key:
                             user["sshKeys"].remove(key)
                             return UserMutationReturn(
                                 success=True,
                                 message="SSH key deleted",
                                 code=200,
-                                user=User(input.username, user["sshKeys"]),
+                                user=get_user_by_username(input.username),
                             )
 
                     return UserMutationReturn(
                         success=False,
                         message="Key not found",
                         code=404,
-                        user=User(input.username, user["sshKeys"]),
+                        user=get_user_by_username(input.username),
                     )
 
         return UserMutationReturn(

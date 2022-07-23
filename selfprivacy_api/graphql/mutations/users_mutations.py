@@ -10,7 +10,12 @@ from selfprivacy_api.graphql.common_types.user import User, UserMutationReturn
 from selfprivacy_api.graphql.mutations.mutation_interface import (
     MutationReturnInterface,
 )
-from selfprivacy_api.utils import WriteUserData, ReadUserData, is_username_forbidden
+from selfprivacy_api.utils import (
+    WriteUserData,
+    ReadUserData,
+    get_user_by_username,
+    is_username_forbidden,
+)
 from selfprivacy_api.utils import hash_password
 
 
@@ -92,7 +97,7 @@ class UserMutations:
             success=True,
             message="User was successfully created!",
             code=201,
-            user=User(user.username),
+            user=get_user_by_username(user.username),
         )
 
     @strawberry.mutation(permission_classes=[IsAuthenticated])
@@ -153,5 +158,5 @@ class UserMutations:
             success=True,
             message="User was successfully updated",
             code=200,
-            user=User(user.username, ssh_keys),
+            user=get_user_by_username(user.username),
         )

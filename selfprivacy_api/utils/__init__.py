@@ -7,6 +7,8 @@ import os
 import subprocess
 import portalocker
 
+from selfprivacy_api.graphql.common_types.user import User, UserType
+
 
 USERDATA_FILE = "/etc/nixos/userdata/userdata.json"
 TOKENS_FILE = "/etc/nixos/userdata/tokens.json"
@@ -173,3 +175,37 @@ def hash_password(password):
     hashed_password = hashed_password.decode("ascii")
     hashed_password = hashed_password.rstrip()
     return hashed_password
+
+
+def get_user_by_username(username):
+    with ReadUserData() as data:
+
+        if username == "root":
+            if data["ssh"]["rootKeys"] not in data:
+                data["ssh"]["rootKeys"] = []
+
+            return User(
+                user_type=UserType.ROOT,
+                username="root",
+                ssh_keys=data["ssh"]["rootKeys"],
+            )
+        elif username == data["username"]:
+            if "sshKeys" not in data:
+                data["sshKeys"] = []
+
+            return User(
+                user_type=UserType.PRIMARY,
+                username=username,
+                ssh_keys=data["sshKeys"],
+            )
+        else:
+            for user in data["users"]:
+                if user["username"] == username:
+                    if "sshKeys" not in user:
+                        user["sshKeys"] = []
+
+                    return User(
+                        user_type=UserType.NORMAL,
+                        username=username,
+                        ssh_keys=user["sshKeys"],
+                    )
