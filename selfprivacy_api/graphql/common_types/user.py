@@ -31,6 +31,7 @@ class UserMutationReturn(MutationReturnInterface):
 
     user: typing.Optional[User]
 
+
 def get_user_by_username(username: str) -> typing.Optional[User]:
     with ReadUserData() as data:
 

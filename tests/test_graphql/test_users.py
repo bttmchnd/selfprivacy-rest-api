@@ -3,13 +3,12 @@
 import json
 import pytest
 
-from tests.common import generate_system_query, generate_users_query, read_json, write_json
-
-
-def read_json(file_path):
-    with open(file_path, "r", encoding="utf-8") as file:
-        return json.load(file)
-
+from tests.common import (
+    generate_system_query,
+    generate_users_query,
+    read_json,
+    write_json,
+)
 
 invalid_usernames = [
     "root",
@@ -115,11 +114,9 @@ def mock_subprocess_popen(mocker):
 ##  TESTS  ######################################################
 
 API_USERS_INFO = """
-users {
-  allUsers {
+allUsers {
     username
     sshKeys
-  }
 }
 """
 
@@ -145,7 +142,166 @@ def test_graphql_get_some_users(authorized_client, some_users, mock_subprocess_p
     )
     assert response.status_code == 200
     assert response.json.get("data") is not None
-    # assert response.json == ["user1", "user2", "user3"]
+    assert len(response.json["data"]["users"]["allUsers"]) == 4
+    assert response.json["data"]["users"]["allUsers"][0]["username"] == "user1"
+    assert response.json["data"]["users"]["allUsers"][0]["sshKeys"] == [
+        "ssh-rsa KEY user1@pc"
+    ]
 
-    assert response.json["data"]["users"]["success"] is True
-    assert response.json["data"]["users"]["code"] == 200
+    assert response.json["data"]["users"]["allUsers"][1]["username"] == "user2"
+    assert response.json["data"]["users"]["allUsers"][1]["sshKeys"] == []
+
+    assert response.json["data"]["users"]["allUsers"][3]["username"] == "tester"
+    assert response.json["data"]["users"]["allUsers"][3]["sshKeys"] == [
+        "ssh-rsa KEY test@pc"
+    ]
+
+
+def test_graphql_get_no_users(authorized_client, no_users, mock_subprocess_popen):
+    response = authorized_client.get(
+        "/graphql",
+        json={
+            "query": generate_users_query([API_USERS_INFO]),
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is not None
+
+    assert len(response.json["data"]["users"]["allUsers"]) == 1
+    assert response.json["data"]["users"]["allUsers"][0]["username"] == "tester"
+    assert response.json["data"]["users"]["allUsers"][0]["sshKeys"] == [
+        "ssh-rsa KEY test@pc"
+    ]
+
+
+API_GET_USERS = """
+getUser($username: String) {
+    getUser(username: $username) {
+        user
+    }
+}
+"""
+
+
+def test_graphql_get_one_user_unauthorized(client, one_user, mock_subprocess_popen):
+    response = client.post(
+        "/graphql",
+        json={
+            "query": generate_users_query([API_GET_USERS]),
+            "variables": {
+                "username": "user1",
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is None
+
+
+def test_graphql_get_one_user(authorized_client, one_user, mock_subprocess_popen):
+    response = authorized_client.get(
+        "/graphql",
+        json={
+            "query": generate_users_query([API_GET_USERS]),
+            "variables": {
+                "username": "user1",
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is not None
+
+    # assert len(response.json["data"]["users"]["getUser"]) == 1
+    # assert response.json["data"]["users"]["getUser"][0]["username"] == "user1"
+    # assert response.json["data"]["users"]["getUser"][0]["sshKeys"] == ["ssh-rsa KEY user1@pc"]
+
+
+def test_graphql_get_some_user(authorized_client, some_user, mock_subprocess_popen):
+    response = authorized_client.get(
+        "/graphql",
+        json={
+            "query": generate_users_query([API_GET_USERS]),
+            "variables": {
+                "username": "user2",
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is not None
+
+    # assert len(response.json["data"]["users"]["getUser"]) == 1
+    # assert response.json["data"]["users"]["getUser"][0]["username"] == "user1"
+    # assert response.json["data"]["users"]["getUser"][0]["sshKeys"] == ["ssh-rsa KEY user1@pc"]
+
+
+def test_graphql_get_root_user(authorized_client, one_user, mock_subprocess_popen):
+    response = authorized_client.get(
+        "/graphql",
+        json={
+            "query": generate_users_query([API_GET_USERS]),
+            "variables": {
+                "username": "root",
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is not None
+
+
+def test_graphql_get_main_user(authorized_client, one_user, mock_subprocess_popen):
+    response = authorized_client.get(
+        "/graphql",
+        json={
+            "query": generate_users_query([API_GET_USERS]),
+            "variables": {
+                "username": "tester",  # ssh-rsa KEY test@pc
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is not None
+
+
+API_CHANGE_USERS_MUTATION = """
+mutation createUser($username: String, $password: String) {
+    createUser(username: $username, password: $password) {
+        success
+        message
+        code
+        user
+    }
+}
+"""
+
+
+def test_graphql_add_user_unauthorize(client, one_user, mock_subprocess_popen):
+    response = client.post(
+        "/graphql",
+        json={
+            "query": API_CHANGE_USERS_MUTATION,
+            "variables": {
+                "username": "user1",
+                "password": "12345678",
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is None
+
+
+def test_graphql_add_usere(authorized_client, one_user, mock_subprocess_popen):
+    response = authorized_client.post(
+        "/graphql",
+        json={
+            "query": API_CHANGE_USERS_MUTATION,
+            "variables": {
+                "username": "user1",
+                "password": "12345678",
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json.get("data") is not None
+
+    # assert response.json["data"][""]["message"] is not None
+    # assert response.json["data"][""]["code"] == 200
+    # assert response.json["data"][""]["success"] is True

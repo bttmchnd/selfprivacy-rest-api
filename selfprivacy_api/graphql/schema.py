@@ -12,6 +12,7 @@ from selfprivacy_api.graphql.queries.system import System
 from selfprivacy_api.graphql.mutations.users_mutations import UserMutations
 from selfprivacy_api.graphql.queries.users import Users
 
+
 @strawberry.type
 class Query:
     """Root schema for queries"""

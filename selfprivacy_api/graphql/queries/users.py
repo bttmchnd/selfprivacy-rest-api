@@ -5,6 +5,7 @@ import strawberry
 
 from selfprivacy_api.graphql.common_types.user import User, get_user_by_username
 from selfprivacy_api.utils import ReadUserData
+from selfprivacy_api.graphql import IsAuthenticated
 
 
 def get_users() -> typing.List[User]:
@@ -19,12 +20,13 @@ def get_users() -> typing.List[User]:
         return user_list
 
 
-
 @strawberry.type
 class Users:
-    @strawberry.field
+    @strawberry.field(permission_classes=[IsAuthenticated])
     def get_user(self, username: str) -> typing.Optional[User]:
         """Get users"""
         return get_user_by_username(username)
 
-    all_users: typing.List[User] = strawberry.field(resolver=get_users)
+    all_users: typing.List[User] = strawberry.field(
+        permission_classes=[IsAuthenticated], resolver=get_users
+    )
