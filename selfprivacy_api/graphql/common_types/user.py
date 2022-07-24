@@ -5,6 +5,8 @@ from selfprivacy_api.graphql.mutations.mutation_interface import (
 )
 from enum import Enum
 
+from selfprivacy_api.utils import ReadUserData
+
 
 @strawberry.enum
 class UserType(Enum):
@@ -28,3 +30,36 @@ class UserMutationReturn(MutationReturnInterface):
     """Return type for user mutation"""
 
     user: typing.Optional[User]
+
+def get_user_by_username(username):
+    with ReadUserData() as data:
+
+        if username == "root":
+            if data["ssh"]["rootKeys"] not in data:
+                data["ssh"]["rootKeys"] = []
+
+            return User(
+                user_type=UserType.ROOT,
+                username="root",
+                ssh_keys=data["ssh"]["rootKeys"],
+            )
+        elif username == data["username"]:
+            if "sshKeys" not in data:
+                data["sshKeys"] = []
+
+            return User(
+                user_type=UserType.PRIMARY,
+                username=username,
+                ssh_keys=data["sshKeys"],
+            )
+        else:
+            for user in data["users"]:
+                if user["username"] == username:
+                    if "sshKeys" not in user:
+                        user["sshKeys"] = []
+
+                    return User(
+                        user_type=UserType.NORMAL,
+                        username=username,
+                        ssh_keys=user["sshKeys"],
+                    )

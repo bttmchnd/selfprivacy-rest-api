@@ -3,7 +3,7 @@
 import json
 import pytest
 
-from tests.common import generate_system_query, read_json, write_json
+from tests.common import generate_system_query, generate_users_query, read_json, write_json
 
 
 def read_json(file_path):
@@ -129,7 +129,7 @@ def test_graphql_get_users_unauthorized(client, some_users, mock_subprocess_pope
     response = client.get(
         "/graphql",
         json={
-            "query": generate_system_query([API_USERS_INFO]),
+            "query": generate_users_query([API_USERS_INFO]),
         },
     )
     assert response.status_code == 200
@@ -140,7 +140,7 @@ def test_graphql_get_some_users(authorized_client, some_users, mock_subprocess_p
     response = authorized_client.get(
         "/graphql",
         json={
-            "query": generate_system_query([API_USERS_INFO]),
+            "query": generate_users_query([API_USERS_INFO]),
         },
     )
     assert response.status_code == 200
