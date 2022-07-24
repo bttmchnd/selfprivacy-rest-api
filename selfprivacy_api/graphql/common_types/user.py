@@ -22,7 +22,7 @@ class User:
     user_type: UserType
     username: str
     # userHomeFolderspace: UserHomeFolderUsage
-    ssh_keys: typing.List[str] = []
+    ssh_keys: typing.List[str] = strawberry.field(default_factory=list)
 
 
 @strawberry.type
@@ -31,7 +31,7 @@ class UserMutationReturn(MutationReturnInterface):
 
     user: typing.Optional[User]
 
-def get_user_by_username(username):
+def get_user_by_username(username: str) -> typing.Optional[User]:
     with ReadUserData() as data:
 
         if username == "root":
@@ -63,3 +63,4 @@ def get_user_by_username(username):
                         username=username,
                         ssh_keys=user["sshKeys"],
                     )
+        return None

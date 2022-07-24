@@ -9,9 +9,8 @@ from selfprivacy_api.graphql.mutations.system_mutations import SystemMutations
 from selfprivacy_api.graphql.queries.api_queries import Api
 from selfprivacy_api.graphql.queries.system import System
 
-from selfprivacy_api.resources.users import Users
 from selfprivacy_api.graphql.mutations.users_mutations import UserMutations
-
+from selfprivacy_api.graphql.queries.users import Users
 
 @strawberry.type
 class Query:

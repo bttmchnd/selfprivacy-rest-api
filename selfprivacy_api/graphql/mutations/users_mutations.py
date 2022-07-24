@@ -6,14 +6,13 @@ import subprocess
 import typing
 import strawberry
 from selfprivacy_api.graphql import IsAuthenticated
-from selfprivacy_api.graphql.common_types.user import User, UserMutationReturn
+from selfprivacy_api.graphql.common_types.user import User, UserMutationReturn, get_user_by_username
 from selfprivacy_api.graphql.mutations.mutation_interface import (
     MutationReturnInterface,
 )
 from selfprivacy_api.utils import (
     WriteUserData,
     ReadUserData,
-    get_user_by_username,
     is_username_forbidden,
 )
 from selfprivacy_api.utils import hash_password
