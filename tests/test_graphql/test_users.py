@@ -1,13 +1,10 @@
 # pylint: disable=redefined-outer-name
 # pylint: disable=unused-argument
-import json
 import pytest
 
 from tests.common import (
-    generate_system_query,
     generate_users_query,
     read_json,
-    write_json,
 )
 
 invalid_usernames = [
@@ -99,7 +96,7 @@ class ProcessMock:
         self.args = args
         self.kwargs = kwargs
 
-    def communicate():
+    def communicate(): # pylint: disable=no-method-argument
         return (b"NEW_HASHED", None)
 
     returncode = 0
@@ -175,19 +172,22 @@ def test_graphql_get_no_users(authorized_client, no_users, mock_subprocess_popen
 
 
 API_GET_USERS = """
-getUser($username: String) {
-    getUser(username: $username) {
-        user
+query TestUsers($username: String!) {
+    users {
+        getUser(username: $username) {
+            sshKeys
+            username
+        }
     }
 }
 """
 
 
 def test_graphql_get_one_user_unauthorized(client, one_user, mock_subprocess_popen):
-    response = client.post(
+    response = client.get(
         "/graphql",
         json={
-            "query": generate_users_query([API_GET_USERS]),
+            "query": API_GET_USERS,
             "variables": {
                 "username": "user1",
             },
@@ -198,10 +198,11 @@ def test_graphql_get_one_user_unauthorized(client, one_user, mock_subprocess_pop
 
 
 def test_graphql_get_one_user(authorized_client, one_user, mock_subprocess_popen):
+
     response = authorized_client.get(
         "/graphql",
         json={
-            "query": generate_users_query([API_GET_USERS]),
+            "query": API_GET_USERS,
             "variables": {
                 "username": "user1",
             },
@@ -210,16 +211,18 @@ def test_graphql_get_one_user(authorized_client, one_user, mock_subprocess_popen
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
-    # assert len(response.json["data"]["users"]["getUser"]) == 1
-    # assert response.json["data"]["users"]["getUser"][0]["username"] == "user1"
-    # assert response.json["data"]["users"]["getUser"][0]["sshKeys"] == ["ssh-rsa KEY user1@pc"]
+    assert len(response.json["data"]["users"]["getUser"]) == 2
+    assert response.json["data"]["users"]["getUser"]["username"] == "user1"
+    assert response.json["data"]["users"]["getUser"]["sshKeys"] == [
+        "ssh-rsa KEY user1@pc"
+    ]
 
 
-def test_graphql_get_some_user(authorized_client, some_user, mock_subprocess_popen):
+def test_graphql_get_some_user(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.get(
         "/graphql",
         json={
-            "query": generate_users_query([API_GET_USERS]),
+            "query": API_GET_USERS,
             "variables": {
                 "username": "user2",
             },
@@ -228,16 +231,16 @@ def test_graphql_get_some_user(authorized_client, some_user, mock_subprocess_pop
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
-    # assert len(response.json["data"]["users"]["getUser"]) == 1
-    # assert response.json["data"]["users"]["getUser"][0]["username"] == "user1"
-    # assert response.json["data"]["users"]["getUser"][0]["sshKeys"] == ["ssh-rsa KEY user1@pc"]
+    assert len(response.json["data"]["users"]["getUser"]) == 2
+    assert response.json["data"]["users"]["getUser"]["username"] == "user2"
+    assert response.json["data"]["users"]["getUser"]["sshKeys"] == []
 
-
-def test_graphql_get_root_user(authorized_client, one_user, mock_subprocess_popen):
+# fail
+def test_graphql_get_root_user(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.get(
         "/graphql",
         json={
-            "query": generate_users_query([API_GET_USERS]),
+            "query": API_GET_USERS,
             "variables": {
                 "username": "root",
             },
@@ -246,24 +249,33 @@ def test_graphql_get_root_user(authorized_client, one_user, mock_subprocess_pope
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
+    assert len(response.json["data"]["users"]["getUser"]) == 2
+    assert response.json["data"]["users"]["getUser"]["username"] == "root"
+    assert response.json["data"]["users"]["getUser"]["sshKeys"] == []
+
+
 
 def test_graphql_get_main_user(authorized_client, one_user, mock_subprocess_popen):
     response = authorized_client.get(
         "/graphql",
         json={
-            "query": generate_users_query([API_GET_USERS]),
+            "query": API_GET_USERS,
             "variables": {
-                "username": "tester",  # ssh-rsa KEY test@pc
+                "username": "tester",
             },
         },
     )
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
+    assert len(response.json["data"]["users"]["getUser"]) == 2
+    assert response.json["data"]["users"]["getUser"]["username"] == "tester"
+    assert response.json["data"]["users"]["getUser"]["sshKeys"] == ["ssh-rsa KEY test@pc"]
+
 
 API_CHANGE_USERS_MUTATION = """
-mutation createUser($username: String, $password: String) {
-    createUser(username: $username, password: $password) {
+mutation createUser($user: UserMutationInput!) {
+    createUser(user: $user) {
         success
         message
         code
@@ -279,8 +291,10 @@ def test_graphql_add_user_unauthorize(client, one_user, mock_subprocess_popen):
         json={
             "query": API_CHANGE_USERS_MUTATION,
             "variables": {
-                "username": "user1",
-                "password": "12345678",
+                "user": {
+                    "username": "user1",
+                    "password": "12345678",
+                },
             },
         },
     )
@@ -294,8 +308,10 @@ def test_graphql_add_usere(authorized_client, one_user, mock_subprocess_popen):
         json={
             "query": API_CHANGE_USERS_MUTATION,
             "variables": {
-                "username": "user1",
-                "password": "12345678",
+                "user": {
+                    "username": "user1",
+                    "password": "12345678",
+                },
             },
         },
     )

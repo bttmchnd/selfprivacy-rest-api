@@ -2,12 +2,9 @@
 """Users management module"""
 # pylint: disable=too-few-public-methods
 import re
-import subprocess
-import typing
 import strawberry
 from selfprivacy_api.graphql import IsAuthenticated
 from selfprivacy_api.graphql.common_types.user import (
-    User,
     UserMutationReturn,
     get_user_by_username,
 )
@@ -23,7 +20,7 @@ from selfprivacy_api.utils import hash_password
 
 
 @strawberry.input
-class UserMutationsInput:
+class UserMutationInput:
     """Input type for user mutation"""
 
     username: str
@@ -35,7 +32,7 @@ class UserMutations:
     """Mutations change user settings"""
 
     @strawberry.mutation(permission_classes=[IsAuthenticated])
-    def create_user(self, user: UserMutationsInput) -> UserMutationReturn:
+    def create_user(self, user: UserMutationInput) -> UserMutationReturn:
         """Create a new user"""
 
         hashed_password = hash_password(user.password)
@@ -133,12 +130,11 @@ class UserMutations:
         )
 
     @strawberry.mutation(permission_classes=[IsAuthenticated])
-    def update_user(self, user: UserMutationsInput) -> UserMutationReturn:
+    def update_user(self, user: UserMutationInput) -> UserMutationReturn:
         """Update user mutation"""
         hashed_password = hash_password(user.password)
 
         with WriteUserData() as data:
-            ssh_keys = []
             if user.username == data["username"]:
                 data["hashedMasterPassword"] = hashed_password
 
@@ -147,7 +143,6 @@ class UserMutations:
                 for data_user in data["users"]:
                     if data_user["username"] == user.username:
                         data_user["hashedPassword"] = hashed_password
-                        ssh_keys = data_user["sshKeys"]
                         break
                 else:
                     return UserMutationReturn(

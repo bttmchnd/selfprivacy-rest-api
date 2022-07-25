@@ -27,7 +27,7 @@ class Query:
         """API access status"""
         return Api()
 
-    @strawberry.field
+    @strawberry.field(permission_classes=[IsAuthenticated])
     def users(self) -> Users:
         """Users queries"""
         return Users()
