@@ -36,7 +36,10 @@ def get_user_by_username(username: str) -> typing.Optional[User]:
     with ReadUserData() as data:
 
         if username == "root":
-            if data["ssh"]["rootKeys"] not in data:
+            if "ssh" not in data:
+                data["ssh"] = []
+
+            elif data["ssh"].get("rootKeys") is None:
                 data["ssh"]["rootKeys"] = []
 
             return User(
@@ -54,6 +57,9 @@ def get_user_by_username(username: str) -> typing.Optional[User]:
                 ssh_keys=data["sshKeys"],
             )
         else:
+            if "users" not in data:
+                data["users"] = []
+
             for user in data["users"]:
                 if user["username"] == username:
                     if "sshKeys" not in user:

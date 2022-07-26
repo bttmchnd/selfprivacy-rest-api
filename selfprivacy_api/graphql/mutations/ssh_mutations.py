@@ -6,15 +6,12 @@
 import strawberry
 from selfprivacy_api.graphql import IsAuthenticated
 from selfprivacy_api.graphql.common_types.user import (
-    User,
     UserMutationReturn,
-    UserType,
     get_user_by_username,
 )
 
 from selfprivacy_api.utils import (
     WriteUserData,
-    ReadUserData,
     validate_ssh_public_key,
 )
 

@@ -9,7 +9,7 @@ from selfprivacy_api.graphql.common_types.user import (
     get_user_by_username,
 )
 from selfprivacy_api.graphql.mutations.mutation_interface import (
-    MutationReturnInterface,
+    GenericMutationReturn,
 )
 from selfprivacy_api.utils import (
     WriteUserData,
@@ -34,6 +34,15 @@ class UserMutations:
     @strawberry.mutation(permission_classes=[IsAuthenticated])
     def create_user(self, user: UserMutationInput) -> UserMutationReturn:
         """Create a new user"""
+
+        # Check if password is null or none
+        if user.password is None or user.password == "":
+            return UserMutationReturn(
+                success=False,
+                message="Password is none or null",
+                code=400,
+                user=None,
+            )
 
         hashed_password = hash_password(user.password)
 
@@ -87,6 +96,9 @@ class UserMutations:
                     )
 
         with WriteUserData() as data:
+            if "users" not in data:
+                data["users"] = []
+
             data["users"].append(
                 {
                     "username": user.username,
@@ -101,11 +113,11 @@ class UserMutations:
         )
 
     @strawberry.mutation(permission_classes=[IsAuthenticated])
-    def delete_user(self, username: str) -> MutationReturnInterface:
+    def delete_user(self, username: str) -> GenericMutationReturn:
         with WriteUserData() as data:
 
             if username == data["username"] or username == "root":
-                return MutationReturnInterface(
+                return GenericMutationReturn(
                     success=False,
                     message="Cannot delete main or root user",
                     code=400,
@@ -117,13 +129,13 @@ class UserMutations:
                     data["users"].remove(data_user)
                     break
             else:
-                return MutationReturnInterface(
+                return GenericMutationReturn(
                     success=False,
                     message="User does not exist",
                     code=404,
                 )
 
-        return MutationReturnInterface(
+        return GenericMutationReturn(
             success=True,
             message="User was deleted",
             code=200,
