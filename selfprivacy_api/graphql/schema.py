@@ -4,6 +4,7 @@
 import strawberry
 from selfprivacy_api.graphql import IsAuthenticated
 from selfprivacy_api.graphql.mutations.api_mutations import ApiMutations
+from selfprivacy_api.graphql.mutations.ssh_mutations import SshMutations
 from selfprivacy_api.graphql.mutations.system_mutations import SystemMutations
 
 from selfprivacy_api.graphql.queries.api_queries import Api
@@ -38,6 +39,7 @@ class Mutation(
     ApiMutations,
     SystemMutations,
     UserMutations,
+    SshMutations,
 ):
     """Root schema for mutations"""
 
