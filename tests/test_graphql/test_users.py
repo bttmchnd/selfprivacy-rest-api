@@ -289,7 +289,7 @@ def test_graphql_get_404user(authorized_client, one_user, mock_subprocess_popen)
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
-    assert response.json["data"]["users"]["getUser"] == None
+    assert response.json["data"]["users"]["getUser"] is None
 
 
 API_CHANGE_USERS_MUTATION = """
@@ -396,7 +396,7 @@ def test_graphql_add_without_password(
     assert response.json["data"]["createUser"]["code"] == 400
     assert response.json["data"]["createUser"]["success"] is False
 
-    assert response.json["data"]["createUser"]["user"] == None
+    assert response.json["data"]["createUser"]["user"] is None
 
 
 def test_graphql_add_without_both(authorized_client, one_user, mock_subprocess_popen):
@@ -419,7 +419,7 @@ def test_graphql_add_without_both(authorized_client, one_user, mock_subprocess_p
     assert response.json["data"]["createUser"]["code"] == 400
     assert response.json["data"]["createUser"]["success"] is False
 
-    assert response.json["data"]["createUser"]["user"] == None
+    assert response.json["data"]["createUser"]["user"] is None
 
 
 @pytest.mark.parametrize("username", invalid_usernames)
@@ -445,7 +445,7 @@ def test_graphql_add_system_username(
     assert response.json["data"]["createUser"]["code"] == 409
     assert response.json["data"]["createUser"]["success"] is False
 
-    assert response.json["data"]["createUser"]["user"] == None
+    assert response.json["data"]["createUser"]["user"] is None
 
 
 def test_graphql_add_existing_user(authorized_client, one_user, mock_subprocess_popen):
@@ -468,7 +468,7 @@ def test_graphql_add_existing_user(authorized_client, one_user, mock_subprocess_
     assert response.json["data"]["createUser"]["code"] == 409
     assert response.json["data"]["createUser"]["success"] is False
 
-    assert response.json["data"]["createUser"]["user"] == None
+    assert response.json["data"]["createUser"]["user"] is None
 
 
 def test_graphql_add_main_user(authorized_client, one_user, mock_subprocess_popen):
@@ -491,7 +491,7 @@ def test_graphql_add_main_user(authorized_client, one_user, mock_subprocess_pope
     assert response.json["data"]["createUser"]["code"] == 409
     assert response.json["data"]["createUser"]["success"] is False
 
-    assert response.json["data"]["createUser"]["user"] == None
+    assert response.json["data"]["createUser"]["user"] is None
 
 
 def test_graphql_add_long_username(authorized_client, one_user, mock_subprocess_popen):
@@ -514,7 +514,7 @@ def test_graphql_add_long_username(authorized_client, one_user, mock_subprocess_
     assert response.json["data"]["createUser"]["code"] == 400
     assert response.json["data"]["createUser"]["success"] is False
 
-    assert response.json["data"]["createUser"]["user"] == None
+    assert response.json["data"]["createUser"]["user"] is None
 
 
 @pytest.mark.parametrize("username", ["", "1", "фыр", "user1@", "^-^"])
@@ -540,7 +540,7 @@ def test_graphql_add_invalid_username(
     assert response.json["data"]["createUser"]["code"] == 400
     assert response.json["data"]["createUser"]["success"] is False
 
-    assert response.json["data"]["createUser"]["user"] == None
+    assert response.json["data"]["createUser"]["user"] is None
 
 
 API_DELETE_USERS_MUTATION = """
@@ -718,5 +718,5 @@ def test_graphql_update_404user(authorized_client, some_users, mock_subprocess_p
     assert response.json["data"]["updateUser"]["message"] is not None
     assert response.json["data"]["updateUser"]["success"] is False
 
-    assert response.json["data"]["updateUser"]["user"] == None
+    assert response.json["data"]["updateUser"]["user"] is None
     assert mock_subprocess_popen.call_count == 1

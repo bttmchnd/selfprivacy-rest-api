@@ -7,7 +7,6 @@ from tests.common import (
 )
 
 
-
 class ProcessMock:
     """Mock subprocess.Popen"""
 
@@ -26,6 +25,7 @@ def mock_subprocess_popen(mocker):
     mock = mocker.patch("subprocess.Popen", autospec=True, return_value=ProcessMock)
     return mock
 
+
 @pytest.fixture
 def some_users(mocker, datadir):
     mocker.patch("selfprivacy_api.utils.USERDATA_FILE", new=datadir / "some_users.json")
@@ -39,7 +39,6 @@ def some_users(mocker, datadir):
         {"username": "user3", "hashedPassword": "HASHED_PASSWORD_3"},
     ]
     return datadir
-
 
 
 # TESTS ########################################################
@@ -76,6 +75,7 @@ def test_graphql_add_ssh_unauthorized(client, some_users, mock_subprocess_popen)
     assert response.status_code == 200
     assert response.json.get("data") is None
 
+
 def test_graphql_add_ssh(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.post(
         "/graphql",
@@ -99,8 +99,9 @@ def test_graphql_add_ssh(authorized_client, some_users, mock_subprocess_popen):
     assert response.json["data"]["createSsh"]["user"]["username"] == "user1"
     assert response.json["data"]["createSsh"]["user"]["sshKeys"] == [
         "ssh-rsa KEY tester@pc",
-        "ssh-rsa KEY test_key@pc"
+        "ssh-rsa KEY test_key@pc",
     ]
+
 
 def test_graphql_add_root_ssh(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.post(
@@ -125,8 +126,9 @@ def test_graphql_add_root_ssh(authorized_client, some_users, mock_subprocess_pop
     assert response.json["data"]["createSsh"]["user"]["username"] == "root"
     assert response.json["data"]["createSsh"]["user"]["sshKeys"] == [
         "ssh-ed25519 KEY test@pc",
-        "ssh-rsa KEY test_key@pc"
+        "ssh-rsa KEY test_key@pc",
     ]
+
 
 def test_graphql_add_main_ssh(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.post(
@@ -151,7 +153,7 @@ def test_graphql_add_main_ssh(authorized_client, some_users, mock_subprocess_pop
     assert response.json["data"]["createSsh"]["user"]["username"] == "tester"
     assert response.json["data"]["createSsh"]["user"]["sshKeys"] == [
         "ssh-rsa KEY tester@pc",
-        "ssh-rsa KEY test_key@pc"
+        "ssh-rsa KEY test_key@pc",
     ]
 
 
@@ -211,6 +213,7 @@ mutation deleteSsh($input: SshMutationsInput!) {
 }
 """
 
+
 def test_graphql_dell_ssh_unauthorized(client, some_users, mock_subprocess_popen):
     response = client.post(
         "/graphql",
@@ -226,6 +229,7 @@ def test_graphql_dell_ssh_unauthorized(client, some_users, mock_subprocess_popen
     )
     assert response.status_code == 200
     assert response.json.get("data") is None
+
 
 def test_graphql_dell_ssh(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.post(
@@ -251,6 +255,7 @@ def test_graphql_dell_ssh(authorized_client, some_users, mock_subprocess_popen):
     assert response.json["data"]["deleteSsh"]["user"]["sshKeys"] == [
         "ssh-rsa KEY user1@pc"
     ]
+
 
 def test_graphql_dell_root_ssh(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.post(
@@ -299,6 +304,7 @@ def test_graphql_dell_main_ssh(authorized_client, some_users, mock_subprocess_po
     assert response.json["data"]["deleteSsh"]["user"]["username"] == "tester"
     assert response.json["data"]["deleteSsh"]["user"]["sshKeys"] == []
 
+
 def test_graphql_dell_404ssh(authorized_client, some_users, mock_subprocess_popen):
     response = authorized_client.post(
         "/graphql",
@@ -339,4 +345,3 @@ def test_graphql_dell_ssh_404user(authorized_client, some_users, mock_subprocess
     assert response.json["data"]["deleteSsh"]["code"] == 404
     assert response.json["data"]["deleteSsh"]["message"] is not None
     assert response.json["data"]["deleteSsh"]["success"] is False
-
