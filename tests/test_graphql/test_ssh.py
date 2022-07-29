@@ -45,8 +45,8 @@ def some_users(mocker, datadir):
 
 
 API_CREATE_SSH_MUTATION = """
-mutation createSsh($input: SshMutationsInput!) {
-    createSsh(input: $input) {
+mutation createSsh($sshInput: SshMutationInput!) {
+    createSsh(sshInput: $sshInput) {
         success
         message
         code
@@ -65,7 +65,7 @@ def test_graphql_add_ssh_unauthorized(client, some_users, mock_subprocess_popen)
         json={
             "query": API_CREATE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user1",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
@@ -82,7 +82,7 @@ def test_graphql_add_ssh(authorized_client, some_users, mock_subprocess_popen):
         json={
             "query": API_CREATE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user1",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
@@ -109,7 +109,7 @@ def test_graphql_add_root_ssh(authorized_client, some_users, mock_subprocess_pop
         json={
             "query": API_CREATE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "root",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
@@ -136,7 +136,7 @@ def test_graphql_add_main_ssh(authorized_client, some_users, mock_subprocess_pop
         json={
             "query": API_CREATE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "tester",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
@@ -163,7 +163,7 @@ def test_graphql_add_bad_ssh(authorized_client, some_users, mock_subprocess_pope
         json={
             "query": API_CREATE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user1",
                     "sshKey": "trust me, this is the ssh key",
                 },
@@ -184,7 +184,7 @@ def test_graphql_add_ssh_404user(authorized_client, some_users, mock_subprocess_
         json={
             "query": API_CREATE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user666",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
@@ -200,8 +200,8 @@ def test_graphql_add_ssh_404user(authorized_client, some_users, mock_subprocess_
 
 
 API_DELETE_SSH_MUTATION = """
-mutation deleteSsh($input: SshMutationsInput!) {
-    deleteSsh(input: $input) {
+mutation deleteSsh($sshInput: SshMutationInput!) {
+    deleteSsh(sshInput: $sshInput) {
         success
         message
         code
@@ -220,7 +220,7 @@ def test_graphql_dell_ssh_unauthorized(client, some_users, mock_subprocess_popen
         json={
             "query": API_DELETE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user1",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
@@ -237,7 +237,7 @@ def test_graphql_dell_ssh(authorized_client, some_users, mock_subprocess_popen):
         json={
             "query": API_DELETE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user1",
                     "sshKey": "ssh-rsa KEY user1@pc",
                 },
@@ -263,7 +263,7 @@ def test_graphql_dell_root_ssh(authorized_client, some_users, mock_subprocess_po
         json={
             "query": API_DELETE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "root",
                     "sshKey": "ssh-ed25519 KEY test@pc",
                 },
@@ -287,7 +287,7 @@ def test_graphql_dell_main_ssh(authorized_client, some_users, mock_subprocess_po
         json={
             "query": API_DELETE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "tester",
                     "sshKey": "ssh-rsa KEY tester@pc",
                 },
@@ -311,7 +311,7 @@ def test_graphql_dell_404ssh(authorized_client, some_users, mock_subprocess_pope
         json={
             "query": API_DELETE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user1",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
@@ -332,7 +332,7 @@ def test_graphql_dell_ssh_404user(authorized_client, some_users, mock_subprocess
         json={
             "query": API_DELETE_SSH_MUTATION,
             "variables": {
-                "input": {
+                "sshInput": {
                     "username": "user666",
                     "sshKey": "ssh-rsa KEY test_key@pc",
                 },
