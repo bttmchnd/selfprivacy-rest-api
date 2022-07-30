@@ -92,13 +92,13 @@ def test_graphql_add_ssh(authorized_client, some_users, mock_subprocess_popen):
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
-    assert response.json["data"]["createSsh"]["code"] == 200
+    assert response.json["data"]["createSsh"]["code"] == 201
     assert response.json["data"]["createSsh"]["message"] is not None
     assert response.json["data"]["createSsh"]["success"] is True
 
     assert response.json["data"]["createSsh"]["user"]["username"] == "user1"
     assert response.json["data"]["createSsh"]["user"]["sshKeys"] == [
-        "ssh-rsa KEY tester@pc",
+        "ssh-rsa KEY user1@pc",
         "ssh-rsa KEY test_key@pc",
     ]
 
@@ -119,7 +119,7 @@ def test_graphql_add_root_ssh(authorized_client, some_users, mock_subprocess_pop
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
-    assert response.json["data"]["createSsh"]["code"] == 200
+    assert response.json["data"]["createSsh"]["code"] == 201
     assert response.json["data"]["createSsh"]["message"] is not None
     assert response.json["data"]["createSsh"]["success"] is True
 
@@ -146,13 +146,13 @@ def test_graphql_add_main_ssh(authorized_client, some_users, mock_subprocess_pop
     assert response.status_code == 200
     assert response.json.get("data") is not None
 
-    assert response.json["data"]["createSsh"]["code"] == 200
+    assert response.json["data"]["createSsh"]["code"] == 201
     assert response.json["data"]["createSsh"]["message"] is not None
     assert response.json["data"]["createSsh"]["success"] is True
 
     assert response.json["data"]["createSsh"]["user"]["username"] == "tester"
     assert response.json["data"]["createSsh"]["user"]["sshKeys"] == [
-        "ssh-rsa KEY tester@pc",
+        "ssh-rsa KEY test@pc",
         "ssh-rsa KEY test_key@pc",
     ]
 
@@ -252,9 +252,7 @@ def test_graphql_dell_ssh(authorized_client, some_users, mock_subprocess_popen):
     assert response.json["data"]["deleteSsh"]["success"] is True
 
     assert response.json["data"]["deleteSsh"]["user"]["username"] == "user1"
-    assert response.json["data"]["deleteSsh"]["user"]["sshKeys"] == [
-        "ssh-rsa KEY user1@pc"
-    ]
+    assert response.json["data"]["deleteSsh"]["user"]["sshKeys"] == []
 
 
 def test_graphql_dell_root_ssh(authorized_client, some_users, mock_subprocess_popen):
@@ -289,7 +287,7 @@ def test_graphql_dell_main_ssh(authorized_client, some_users, mock_subprocess_po
             "variables": {
                 "sshInput": {
                     "username": "tester",
-                    "sshKey": "ssh-rsa KEY tester@pc",
+                    "sshKey": "ssh-rsa KEY test@pc",
                 },
             },
         },

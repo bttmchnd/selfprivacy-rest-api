@@ -5,7 +5,7 @@ from selfprivacy_api.graphql.mutations.mutation_interface import (
 )
 from enum import Enum
 
-from selfprivacy_api.utils import ReadUserData
+from selfprivacy_api.utils import ReadUserData, ensure_ssh_and_users_fields_exist
 
 
 @strawberry.enum
@@ -34,40 +34,29 @@ class UserMutationReturn(MutationReturnInterface):
 
 def get_user_by_username(username: str) -> typing.Optional[User]:
     with ReadUserData() as data:
+        ensure_ssh_and_users_fields_exist(data)
 
         if username == "root":
-            if "ssh" not in data:
-                data["ssh"] = []
-
-            elif data["ssh"].get("rootKeys") is None:
-                data["ssh"]["rootKeys"] = []
-
             return User(
                 user_type=UserType.ROOT,
                 username="root",
                 ssh_keys=data["ssh"]["rootKeys"],
             )
-        elif username == data["username"]:
-            if "sshKeys" not in data:
-                data["sshKeys"] = []
 
+        if username == data["username"]:
             return User(
                 user_type=UserType.PRIMARY,
                 username=username,
                 ssh_keys=data["sshKeys"],
             )
-        else:
-            if "users" not in data:
-                data["users"] = []
 
-            for user in data["users"]:
-                if user["username"] == username:
-                    if "sshKeys" not in user:
-                        user["sshKeys"] = []
+        for user in data["users"]:
+            if user["username"] == username:
 
-                    return User(
-                        user_type=UserType.NORMAL,
-                        username=username,
-                        ssh_keys=user["sshKeys"],
-                    )
+                return User(
+                    user_type=UserType.NORMAL,
+                    username=username,
+                    ssh_keys=user["sshKeys"],
+                )
+
         return None
