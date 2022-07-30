@@ -468,7 +468,10 @@ def test_graphql_add_existing_user(authorized_client, one_user, mock_subprocess_
     assert response.json["data"]["createUser"]["success"] is False
 
     assert response.json["data"]["createUser"]["user"]["username"] == "user1"
-    assert response.json["data"]["createUser"]["user"]["sshKeys"][0] == "ssh-rsa KEY user1@pc"
+    assert (
+        response.json["data"]["createUser"]["user"]["sshKeys"][0]
+        == "ssh-rsa KEY user1@pc"
+    )
 
 
 def test_graphql_add_main_user(authorized_client, one_user, mock_subprocess_popen):
@@ -492,7 +495,11 @@ def test_graphql_add_main_user(authorized_client, one_user, mock_subprocess_pope
     assert response.json["data"]["createUser"]["success"] is False
 
     assert response.json["data"]["createUser"]["user"]["username"] == "tester"
-    assert response.json["data"]["createUser"]["user"]["sshKeys"][0] == "ssh-rsa KEY test@pc"
+    assert (
+        response.json["data"]["createUser"]["user"]["sshKeys"][0]
+        == "ssh-rsa KEY test@pc"
+    )
+
 
 def test_graphql_add_long_username(authorized_client, one_user, mock_subprocess_popen):
     response = authorized_client.post(

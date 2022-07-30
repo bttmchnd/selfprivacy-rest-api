@@ -4,7 +4,7 @@ import typing
 import strawberry
 
 from selfprivacy_api.graphql.common_types.user import User, get_user_by_username
-from selfprivacy_api.utils import ReadUserData
+from selfprivacy_api.utils import ReadUserData, ensure_ssh_and_users_fields_exist
 from selfprivacy_api.graphql import IsAuthenticated
 
 
@@ -12,6 +12,8 @@ def get_users() -> typing.List[User]:
     """Get users"""
     user_list = []
     with ReadUserData() as data:
+        ensure_ssh_and_users_fields_exist(data)
+
         for user in data["users"]:
             user_list.append(get_user_by_username(user["username"]))
 

@@ -178,6 +178,7 @@ def hash_password(password):
 def ensure_ssh_and_users_fields_exist(data):
     if "ssh" not in data:
         data["ssh"] = []
+        data["ssh"]["rootKeys"] = []
 
     elif data["ssh"].get("rootKeys") is None:
         data["ssh"]["rootKeys"] = []

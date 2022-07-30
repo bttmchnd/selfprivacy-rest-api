@@ -55,6 +55,7 @@ def create_user_util(username, password):
 
 def delete_user_util(username):
     with WriteUserData() as data:
+        ensure_ssh_and_users_fields_exist(data)
 
         if username == data["username"] or username == "root":
             return False, "Cannot delete main or root user", 400
@@ -78,6 +79,8 @@ def update_user_util(username, password):
     hashed_password = hash_password(password)
 
     with WriteUserData() as data:
+        ensure_ssh_and_users_fields_exist(data)
+
         if username == data["username"]:
             data["hashedMasterPassword"] = hashed_password
 
