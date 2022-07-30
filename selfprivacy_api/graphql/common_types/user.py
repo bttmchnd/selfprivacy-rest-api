@@ -52,6 +52,8 @@ def get_user_by_username(username: str) -> typing.Optional[User]:
 
         for user in data["users"]:
             if user["username"] == username:
+                if "sshKeys" not in user:
+                    user["sshKeys"] = []
 
                 return User(
                     user_type=UserType.NORMAL,

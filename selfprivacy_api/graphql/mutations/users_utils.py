@@ -44,10 +44,7 @@ def create_user_util(username, password):
         ensure_ssh_and_users_fields_exist(data)
 
         data["users"].append(
-            {
-                "username": username,
-                "hashedPassword": hashed_password,
-            }
+            {"username": username, "hashedPassword": hashed_password, "sshKeys": []}
         )
 
     return True, "User was successfully created!", 201
