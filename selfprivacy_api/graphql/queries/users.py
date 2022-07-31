@@ -3,8 +3,12 @@
 import typing
 import strawberry
 
-from selfprivacy_api.graphql.common_types.user import User, get_user_by_username
-from selfprivacy_api.utils import ReadUserData, ensure_ssh_and_users_fields_exist
+from selfprivacy_api.graphql.common_types.user import (
+    User,
+    ensure_ssh_and_users_fields_exist,
+    get_user_by_username,
+)
+from selfprivacy_api.utils import ReadUserData
 from selfprivacy_api.graphql import IsAuthenticated
 
 

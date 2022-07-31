@@ -1,11 +1,11 @@
+from selfprivacy_api.graphql.common_types.user import ensure_ssh_and_users_fields_exist
 from selfprivacy_api.utils import (
     WriteUserData,
-    ensure_ssh_and_users_fields_exist,
     validate_ssh_public_key,
 )
 
 
-def create_ssh_key(username, ssh_key):
+def create_ssh_key(username: str, ssh_key: str) -> tuple[bool, str, int]:
     """Create a new ssh key"""
 
     if not validate_ssh_public_key(ssh_key):
@@ -43,7 +43,7 @@ def create_ssh_key(username, ssh_key):
         return False, "User not found", 404
 
 
-def delete_ssh_key(username, ssh_key):
+def remove_ssh_key(username: str, ssh_key: str) -> tuple[bool, str, int]:
     """Delete a ssh key"""
 
     with WriteUserData() as data:

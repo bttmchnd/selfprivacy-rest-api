@@ -1,11 +1,11 @@
 import typing
+from enum import Enum
 import strawberry
+
+from selfprivacy_api.utils import ReadUserData
 from selfprivacy_api.graphql.mutations.mutation_interface import (
     MutationReturnInterface,
 )
-from enum import Enum
-
-from selfprivacy_api.utils import ReadUserData, ensure_ssh_and_users_fields_exist
 
 
 @strawberry.enum
@@ -17,7 +17,6 @@ class UserType(Enum):
 
 @strawberry.type
 class User:
-    """Users management"""
 
     user_type: UserType
     username: str
@@ -30,6 +29,21 @@ class UserMutationReturn(MutationReturnInterface):
     """Return type for user mutation"""
 
     user: typing.Optional[User]
+
+
+def ensure_ssh_and_users_fields_exist(data):
+    if "ssh" not in data:
+        data["ssh"] = []
+        data["ssh"]["rootKeys"] = []
+
+    elif data["ssh"].get("rootKeys") is None:
+        data["ssh"]["rootKeys"] = []
+
+    if "sshKeys" not in data:
+        data["sshKeys"] = []
+
+    if "users" not in data:
+        data["users"] = []
 
 
 def get_user_by_username(username: str) -> typing.Optional[User]:

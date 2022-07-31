@@ -11,9 +11,9 @@ from selfprivacy_api.graphql.mutations.mutation_interface import (
     GenericMutationReturn,
 )
 from selfprivacy_api.graphql.mutations.users_utils import (
-    create_user_util,
-    delete_user_util,
-    update_user_util,
+    create_user,
+    delete_user,
+    update_user,
 )
 
 
@@ -32,7 +32,7 @@ class UserMutations:
     @strawberry.mutation(permission_classes=[IsAuthenticated])
     def create_user(self, user: UserMutationInput) -> UserMutationReturn:
 
-        success, message, code = create_user_util(user.username, user.password)
+        success, message, code = create_user(user.username, user.password)
 
         return UserMutationReturn(
             success=success,
@@ -43,7 +43,7 @@ class UserMutations:
 
     @strawberry.mutation(permission_classes=[IsAuthenticated])
     def delete_user(self, username: str) -> GenericMutationReturn:
-        success, message, code = delete_user_util(username)
+        success, message, code = delete_user(username)
 
         return GenericMutationReturn(
             success=success,
@@ -55,7 +55,7 @@ class UserMutations:
     def update_user(self, user: UserMutationInput) -> UserMutationReturn:
         """Update user mutation"""
 
-        success, message, code = update_user_util(user.username, user.password)
+        success, message, code = update_user(user.username, user.password)
 
         return UserMutationReturn(
             success=success,

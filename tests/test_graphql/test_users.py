@@ -275,7 +275,9 @@ def test_graphql_get_main_user(authorized_client, one_user, mock_subprocess_pope
     ]
 
 
-def test_graphql_get_404user(authorized_client, one_user, mock_subprocess_popen):
+def test_graphql_get_nonexistent_user(
+    authorized_client, one_user, mock_subprocess_popen
+):
     response = authorized_client.get(
         "/graphql",
         json={
@@ -291,7 +293,7 @@ def test_graphql_get_404user(authorized_client, one_user, mock_subprocess_popen)
     assert response.json["data"]["users"]["getUser"] is None
 
 
-API_CHANGE_USERS_MUTATION = """
+API_CREATE_USERS_MUTATION = """
 mutation createUser($user: UserMutationInput!) {
     createUser(user: $user) {
         success
@@ -310,7 +312,7 @@ def test_graphql_add_user_unauthorize(client, one_user, mock_subprocess_popen):
     response = client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "user2",
@@ -327,7 +329,7 @@ def test_graphql_add_user(authorized_client, one_user, mock_subprocess_popen):
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "user2",
@@ -353,7 +355,7 @@ def test_graphql_add_undefined_settings(
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "user2",
@@ -379,7 +381,7 @@ def test_graphql_add_without_password(
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "user2",
@@ -402,7 +404,7 @@ def test_graphql_add_without_both(authorized_client, one_user, mock_subprocess_p
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "",
@@ -428,7 +430,7 @@ def test_graphql_add_system_username(
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": username,
@@ -451,7 +453,7 @@ def test_graphql_add_existing_user(authorized_client, one_user, mock_subprocess_
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "user1",
@@ -478,7 +480,7 @@ def test_graphql_add_main_user(authorized_client, one_user, mock_subprocess_pope
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "tester",
@@ -505,7 +507,7 @@ def test_graphql_add_long_username(authorized_client, one_user, mock_subprocess_
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": "a" * 32,
@@ -531,7 +533,7 @@ def test_graphql_add_invalid_username(
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_CHANGE_USERS_MUTATION,
+            "query": API_CREATE_USERS_MUTATION,
             "variables": {
                 "user": {
                     "username": username,
@@ -550,7 +552,7 @@ def test_graphql_add_invalid_username(
     assert response.json["data"]["createUser"]["user"] is None
 
 
-API_DELETE_USERS_MUTATION = """
+API_DELETE_USER_MUTATION = """
 mutation deleteUser($username: String!) {
     deleteUser(username: $username) {
         success
@@ -565,7 +567,7 @@ def test_graphql_delete_user_unauthorized(client, some_users, mock_subprocess_po
     response = client.post(
         "/graphql",
         json={
-            "query": API_DELETE_USERS_MUTATION,
+            "query": API_DELETE_USER_MUTATION,
             "variables": {"username": "user1"},
         },
     )
@@ -577,7 +579,7 @@ def test_graphql_delete_user(authorized_client, some_users, mock_subprocess_pope
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_DELETE_USERS_MUTATION,
+            "query": API_DELETE_USER_MUTATION,
             "variables": {"username": "user1"},
         },
     )
@@ -590,13 +592,13 @@ def test_graphql_delete_user(authorized_client, some_users, mock_subprocess_pope
 
 
 @pytest.mark.parametrize("username", ["", "def"])
-def test_graphql_delete_404users(
+def test_graphql_delete_nonexistent_users(
     authorized_client, some_users, mock_subprocess_popen, username
 ):
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_DELETE_USERS_MUTATION,
+            "query": API_DELETE_USER_MUTATION,
             "variables": {"username": username},
         },
     )
@@ -615,7 +617,7 @@ def test_graphql_delete_system_users(
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_DELETE_USERS_MUTATION,
+            "query": API_DELETE_USER_MUTATION,
             "variables": {"username": username},
         },
     )
@@ -634,7 +636,7 @@ def test_graphql_delete_main_user(authorized_client, some_users, mock_subprocess
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_DELETE_USERS_MUTATION,
+            "query": API_DELETE_USER_MUTATION,
             "variables": {"username": "tester"},
         },
     )
@@ -646,7 +648,7 @@ def test_graphql_delete_main_user(authorized_client, some_users, mock_subprocess
     assert response.json["data"]["deleteUser"]["success"] is False
 
 
-API_UPDATE_USERS_MUTATION = """
+API_UPDATE_USER_MUTATION = """
 mutation updateUser($user: UserMutationInput!) {
     updateUser(user: $user) {
         success
@@ -665,7 +667,7 @@ def test_graphql_update_user_unauthorized(client, some_users, mock_subprocess_po
     response = client.post(
         "/graphql",
         json={
-            "query": API_UPDATE_USERS_MUTATION,
+            "query": API_UPDATE_USER_MUTATION,
             "variables": {
                 "user": {
                     "username": "user1",
@@ -682,7 +684,7 @@ def test_graphql_update_user(authorized_client, some_users, mock_subprocess_pope
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_UPDATE_USERS_MUTATION,
+            "query": API_UPDATE_USER_MUTATION,
             "variables": {
                 "user": {
                     "username": "user1",
@@ -705,11 +707,13 @@ def test_graphql_update_user(authorized_client, some_users, mock_subprocess_pope
     assert mock_subprocess_popen.call_count == 1
 
 
-def test_graphql_update_404user(authorized_client, some_users, mock_subprocess_popen):
+def test_graphql_update_nonexistent_user(
+    authorized_client, some_users, mock_subprocess_popen
+):
     response = authorized_client.post(
         "/graphql",
         json={
-            "query": API_UPDATE_USERS_MUTATION,
+            "query": API_UPDATE_USER_MUTATION,
             "variables": {
                 "user": {
                     "username": "user666",

@@ -2,13 +2,27 @@ import re
 from selfprivacy_api.utils import (
     WriteUserData,
     ReadUserData,
-    ensure_ssh_and_users_fields_exist,
     is_username_forbidden,
 )
 from selfprivacy_api.utils import hash_password
 
 
-def create_user_util(username, password):
+def ensure_ssh_and_users_fields_exist(data):
+    if "ssh" not in data:
+        data["ssh"] = []
+        data["ssh"]["rootKeys"] = []
+
+    elif data["ssh"].get("rootKeys") is None:
+        data["ssh"]["rootKeys"] = []
+
+    if "sshKeys" not in data:
+        data["sshKeys"] = []
+
+    if "users" not in data:
+        data["users"] = []
+
+
+def create_user(username: str, password: str) -> tuple[bool, str, int]:
     """Create a new user"""
 
     # Check if password is null or none
@@ -44,13 +58,17 @@ def create_user_util(username, password):
         ensure_ssh_and_users_fields_exist(data)
 
         data["users"].append(
-            {"username": username, "hashedPassword": hashed_password, "sshKeys": []}
+            {
+                "username": username,
+                "hashedPassword": hashed_password,
+                "sshKeys": [],
+            }
         )
 
     return True, "User was successfully created!", 201
 
 
-def delete_user_util(username):
+def delete_user(username: str) -> tuple[bool, str, int]:
     with WriteUserData() as data:
         ensure_ssh_and_users_fields_exist(data)
 
@@ -68,7 +86,7 @@ def delete_user_util(username):
     return True, "User was deleted", 200
 
 
-def update_user_util(username, password):
+def update_user(username: str, password: str) -> tuple[bool, str, int]:
     # Check if password is null or none
     if password == "":
         return False, "Password is null", 400
