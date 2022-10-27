@@ -3,7 +3,6 @@ New device key used to obtain access token.
 """
 from datetime import datetime, timedelta
 import secrets
-from typing import Optional
 from pydantic import BaseModel
 from mnemonic import Mnemonic
 
@@ -17,13 +16,13 @@ class NewDeviceKey(BaseModel):
 
     key: str
     created_at: datetime
-    expires_at: Optional[datetime]
+    expires_at: datetime
 
     def is_valid(self) -> bool:
         """
         Check if the recovery key is valid.
         """
-        if self.expires_at is not None and self.expires_at < datetime.now():
+        if self.expires_at < datetime.now():
             return False
         return True
 

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 
 from selfprivacy_api.models.tokens.token import Token
 from selfprivacy_api.models.tokens.recovery_key import RecoveryKey
@@ -11,32 +11,26 @@ class AbstractTokensRepository(ABC):
     @abstractmethod
     def get_token_by_token_string(self, token_string: str) -> Optional[Token]:
         """Get the token by token"""
-        ...
 
     @abstractmethod
     def get_token_by_name(self, token_name: str) -> Optional[Token]:
         """Get the token by name"""
-        ...
 
     @abstractmethod
     def get_tokens(self) -> list[Token]:
         """Get the tokens"""
-        ...
 
     @abstractmethod
     def create_token(self, name: str) -> Token:
         """Create new token"""
-        ...
 
     @abstractmethod
-    def delete_token(self, token: Token) -> None:
+    def delete_token(self, input_token: Token) -> None:
         """Delete the token"""
-        ...
 
     @abstractmethod
-    def refresh_token(self, token: Token) -> Token:
+    def refresh_token(self, input_token: Token) -> Token:
         """Refresh the token"""
-        ...
 
     def is_token_valid(self, token_string: str) -> bool:
         """Check if the token is valid"""
@@ -62,7 +56,6 @@ class AbstractTokensRepository(ABC):
     @abstractmethod
     def get_recovery_key(self) -> Optional[RecoveryKey]:
         """Get the recovery key"""
-        ...
 
     @abstractmethod
     def create_recovery_key(
@@ -71,12 +64,10 @@ class AbstractTokensRepository(ABC):
         uses_left: Optional[int],
     ) -> RecoveryKey:
         """Create the recovery key"""
-        ...
 
     @abstractmethod
     def use_mnemonic_recovery_key(self, mnemonic_phrase: str, name: str) -> Token:
         """Use the mnemonic recovery key and create a new token with the given name"""
-        ...
 
     def is_recovery_key_valid(self) -> bool:
         """Check if the recovery key is valid"""
@@ -88,14 +79,11 @@ class AbstractTokensRepository(ABC):
     @abstractmethod
     def get_new_device_key(self) -> NewDeviceKey:
         """Creates and returns the new device key"""
-        ...
 
     @abstractmethod
     def delete_new_device_key(self) -> None:
         """Delete the new device key"""
-        ...
 
     @abstractmethod
     def use_mnemonic_new_device_key(self, mnemonic_phrase: str, name: str) -> None:
         """Use the mnemonic new device key"""
-        ...

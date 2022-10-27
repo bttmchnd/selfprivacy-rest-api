@@ -5,7 +5,6 @@ Access token has a token string, device name and date of creation.
 """
 from datetime import datetime
 import secrets
-from typing import Optional
 from pydantic import BaseModel
 
 
@@ -21,7 +20,7 @@ class Token(BaseModel):
     created_at: datetime
 
     @staticmethod
-    def generate(name: str) -> "Token":
+    def generate(device_name: str) -> "Token":
         """
         Factory to generate a random token.
         """
@@ -29,6 +28,6 @@ class Token(BaseModel):
         token = secrets.token_urlsafe(32)
         return Token(
             token=token,
-            device_name=name,
+            device_name=device_name,
             created_at=creation_date,
         )
