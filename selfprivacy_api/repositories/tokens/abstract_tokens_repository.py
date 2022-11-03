@@ -66,7 +66,9 @@ class AbstractTokensRepository(ABC):
         """Create the recovery key"""
 
     @abstractmethod
-    def use_mnemonic_recovery_key(self, mnemonic_phrase: str, name: str) -> Token:
+    def use_mnemonic_recovery_key(
+        self, mnemonic_phrase: str, device_name: str
+    ) -> Token:
         """Use the mnemonic recovery key and create a new token with the given name"""
 
     def is_recovery_key_valid(self) -> bool:
@@ -85,5 +87,7 @@ class AbstractTokensRepository(ABC):
         """Delete the new device key"""
 
     @abstractmethod
-    def use_mnemonic_new_device_key(self, mnemonic_phrase: str, name: str) -> None:
+    def use_mnemonic_new_device_key(
+        self, mnemonic_phrase: str, device_name: str
+    ) -> Token:
         """Use the mnemonic new device key"""
