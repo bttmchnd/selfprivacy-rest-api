@@ -58,17 +58,17 @@ class JsonTokensRepository(AbstractTokensRepository):
             for userdata_token in tokens_file["tokens"]:
                 tokens_list.append(
                     Token(
-                        token=userdata_token.token,
-                        device_name=userdata_token.name,
-                        created_at=userdata_token.date,
+                        token=userdata_token["token"],
+                        device_name=userdata_token["name"],
+                        created_at=userdata_token["date"],
                     )
                 )
 
         return tokens_list
 
-    def create_token(self, name: str) -> Token:
+    def create_token(self, device_name: str) -> Token:
         """Create new token"""
-        new_token = Token.generate(device_name=name)
+        new_token = Token.generate(device_name)
 
         with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
             tokens_file["tokens"].append(

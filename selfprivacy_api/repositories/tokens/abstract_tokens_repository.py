@@ -21,7 +21,7 @@ class AbstractTokensRepository(ABC):
         """Get the tokens"""
 
     @abstractmethod
-    def create_token(self, name: str) -> Token:
+    def create_token(self, device_name: str) -> Token:
         """Create new token"""
 
     @abstractmethod
