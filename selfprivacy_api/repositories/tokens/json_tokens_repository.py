@@ -75,7 +75,7 @@ class JsonTokensRepository(AbstractTokensRepository):
                 {
                     "token": new_token.token,
                     "name": new_token.device_name,
-                    "date": new_token.created_at,
+                    "date": new_token.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
                 }
             )
         return new_token
@@ -84,10 +84,11 @@ class JsonTokensRepository(AbstractTokensRepository):
         """Delete the token"""
         with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
             for userdata_token in tokens_file["tokens"]:
-                if userdata_token["token"] == input_token:
-                    tokens_file["tokens"].remove(
-                        userdata_token
-                    )  # Naiji, i pray it works
+                if userdata_token["token"] == input_token.token:
+                    tokens_file["tokens"].remove(userdata_token)
+                    return
+
+        raise TokenNotFoundError("Token not found!")
 
     def refresh_token(self, input_token: Token) -> Token:
         """Change the token field of the existing token"""
@@ -96,7 +97,7 @@ class JsonTokensRepository(AbstractTokensRepository):
         with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
             for userdata_token in tokens_file["tokens"]:
 
-                if userdata_token["token"] == input_token.token:
+                if userdata_token["name"] == input_token.device_name:
                     userdata_token["token"] = new_token.token
                     userdata_token["data"] = new_token.created_at
 
@@ -197,17 +198,17 @@ class JsonTokensRepository(AbstractTokensRepository):
         with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
             if "new_device" in tokens_file:
                 del tokens_file["new_device"]
+                return
+
+        raise TokenNotFoundError("Key not found!")
 
     def use_mnemonic_new_device_key(
         self, mnemonic_phrase: str, device_name: str
     ) -> Token:
         """Use the mnemonic new device key"""
         new_device_key = NewDeviceKey.generate()
-
-        if new_device_key.key is None:
-            raise TokenNotFoundError("Device key is None!")
-
         token = bytes.fromhex(new_device_key.key)
+        
         if not Mnemonic(language="english").check(mnemonic_phrase):
             raise MnemonicError("Phrase is not mnemonic!")
 
