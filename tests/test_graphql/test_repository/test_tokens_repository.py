@@ -245,10 +245,10 @@ def test_create_recovery_key(tokens, mock_recovery_key_generate, datadir):
     assert repo.create_recovery_key(uses_left=1, expiration=None) is not None
     assert read_json(datadir / "tokens.json")["recovery_token"] == {
         "token": "889bf49c1d3199d71a2e704718772bd53a422020334db051",
-        "date": "2022-11-11T11:48:54.228038",
+        "date": "2022-07-15 17:41:31.675698",
         "expiration": None,
         "uses_left": 1,
-    }  # проблемы, файл не изменяется. не представляю причину
+    }
 
 
 def test_get_new_device_key(tokens, mock_new_device_key_generate, datadir):
@@ -256,7 +256,7 @@ def test_get_new_device_key(tokens, mock_new_device_key_generate, datadir):
 
     assert repo.get_new_device_key() is not None
     assert read_json(datadir / "tokens.json")["new_device"] == {
-        "data": "2022-07-15 17:41:31.675698",
+        "date": "2022-07-15 17:41:31.675698",
         "expiration": "2022-07-15 17:41:31.675698",
         "token": "43478d05b35e4781598acd76e33832bb",
     }
