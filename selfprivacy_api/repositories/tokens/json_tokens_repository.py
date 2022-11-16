@@ -189,7 +189,7 @@ class JsonTokensRepository(AbstractTokensRepository):
         with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
             tokens_file["new_device"] = {
                 "token": new_device_key.key,
-                "data": new_device_key.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
+                "date": new_device_key.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
                 "expiration": new_device_key.expires_at.strftime(
                     "%Y-%m-%d %H:%M:%S.%f"
                 ),
