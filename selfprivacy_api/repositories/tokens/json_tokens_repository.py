@@ -3,22 +3,21 @@ temporary legacy
 """
 from typing import Optional
 from datetime import datetime
+from mnemonic import Mnemonic
 
 from selfprivacy_api.utils import UserDataFiles, WriteUserData, ReadUserData
 from selfprivacy_api.models.tokens.token import Token
 from selfprivacy_api.models.tokens.recovery_key import RecoveryKey
 from selfprivacy_api.models.tokens.new_device_key import NewDeviceKey
 from selfprivacy_api.repositories.tokens.exceptions import (
-    TokenNotFoundError,
-    RecoveryKeyNotFoundError,
-    MnemonicError,
-    RecoveryKeyIsNotValidError,
-    RecoveryTokenError,
+    TokenNotFound,
+    RecoveryKeyNotFound,
+    InvalidMnemonic,
+    NewDeviceKeyNotFound,
 )
 from selfprivacy_api.repositories.tokens.abstract_tokens_repository import (
     AbstractTokensRepository,
 )
-from mnemonic import Mnemonic
 
 DATETIME_FORMAT = "%Y-%m-%dT%H:%M:%S.%f"
 
@@ -36,7 +35,7 @@ class JsonTokensRepository(AbstractTokensRepository):
                         created_at=userdata_token["date"],
                     )
 
-        raise TokenNotFoundError("Token not found!")
+        raise TokenNotFound("Token not found!")
 
     def get_token_by_name(self, token_name: str) -> Optional[Token]:
         """Get the token by name"""
@@ -50,7 +49,7 @@ class JsonTokensRepository(AbstractTokensRepository):
                         created_at=userdata_token["date"],
                     )
 
-        raise TokenNotFoundError("Token not found!")
+        raise TokenNotFound("Token not found!")
 
     def get_tokens(self) -> list[Token]:
         """Get the tokens"""
@@ -90,7 +89,7 @@ class JsonTokensRepository(AbstractTokensRepository):
                     tokens_file["tokens"].remove(userdata_token)
                     return
 
-        raise TokenNotFoundError("Token not found!")
+        raise TokenNotFound("Token not found!")
 
     def refresh_token(self, input_token: Token) -> Token:
         """Change the token field of the existing token"""
@@ -107,13 +106,16 @@ class JsonTokensRepository(AbstractTokensRepository):
 
                     return new_token
 
-        raise TokenNotFoundError("Token not found!")
+        raise TokenNotFound("Token not found!")
 
     def get_recovery_key(self) -> Optional[RecoveryKey]:
         """Get the recovery key"""
         with ReadUserData(UserDataFiles.TOKENS) as tokens_file:
 
-            if tokens_file["recovery_token"] is None:
+            if (
+                "recovery_token" not in tokens_file
+                or tokens_file["recovery_token"] is None
+            ):
                 return
 
             recovery_key = RecoveryKey(
@@ -151,19 +153,19 @@ class JsonTokensRepository(AbstractTokensRepository):
         recovery_key = self.get_recovery_key()
 
         if recovery_key is None:
-            raise RecoveryKeyNotFoundError("Recovery key is None!")
+            raise RecoveryKeyNotFound("Recovery key not found")
 
         if not recovery_key.is_valid():
-            raise RecoveryKeyIsNotValidError("Recovery key is not valid!")
+            raise RecoveryKeyNotFound("Recovery key not found")
 
         recovery_token = bytes.fromhex(recovery_key.key)
 
         if not Mnemonic(language="english").check(mnemonic_phrase):
-            raise MnemonicError("Phrase is not mnemonic!")
+            raise InvalidMnemonic("Phrase is not mnemonic!")
 
         phrase_bytes = Mnemonic(language="english").to_entropy(mnemonic_phrase)
         if phrase_bytes != recovery_token:
-            raise RecoveryTokenError("Phrase is not recovery token")
+            raise RecoveryKeyNotFound("Recovery key not found")
 
         new_token = Token.generate(device_name=device_name)
 
@@ -204,33 +206,29 @@ class JsonTokensRepository(AbstractTokensRepository):
                 del tokens_file["new_device"]
                 return
 
-        raise TokenNotFoundError("Key not found!")
-
     def use_mnemonic_new_device_key(
         self, mnemonic_phrase: str, device_name: str
     ) -> Token:
         """Use the mnemonic new device key"""
 
-        with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
+        with ReadUserData(UserDataFiles.TOKENS) as tokens_file:
+            if "new_device" not in tokens_file or tokens_file["new_device"] is None:
+                raise NewDeviceKeyNotFound("New device key not found")
+
             new_device_key = NewDeviceKey(
                 key=tokens_file["new_device"]["token"],
                 created_at=tokens_file["new_device"]["date"],
                 expires_at=tokens_file["new_device"]["expiration"],
             )
 
-        if new_device_key is None:
-            raise TokenNotFoundError("New device key not found!")
-
         token = bytes.fromhex(new_device_key.key)
 
         if not Mnemonic(language="english").check(mnemonic_phrase):
-            raise MnemonicError("Phrase is not mnemonic!")
+            raise InvalidMnemonic("Phrase is not mnemonic!")
 
         phrase_bytes = Mnemonic(language="english").to_entropy(mnemonic_phrase)
-        if bytes(phrase_bytes) != bytes(
-            token
-        ):  # idk why, но оно не робит, хотя оригинальную логику я сохранил
-            raise TokenNotFoundError("Phrase is not token!")
+        if bytes(phrase_bytes) != bytes(token):
+            raise NewDeviceKeyNotFound("Phrase is not token!")
 
         new_token = Token.generate(device_name=device_name)
         with WriteUserData(UserDataFiles.TOKENS) as tokens:

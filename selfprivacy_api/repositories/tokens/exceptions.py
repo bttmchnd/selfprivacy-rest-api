@@ -1,18 +1,14 @@
-class TokenNotFoundError(Exception):
+class TokenNotFound(Exception):
     """Token not found!"""
 
 
-class RecoveryKeyNotFoundError(Exception):
+class RecoveryKeyNotFound(Exception):
     """Recovery key not found!"""
 
 
-class MnemonicError(Exception):
+class InvalidMnemonic(Exception):
     """Phrase is not mnemonic!"""
 
 
-class RecoveryKeyIsNotValidError(Exception):
-    """Recovery key is not valid!"""
-
-
-class RecoveryTokenError(Exception):
-    """Error ???"""
+class NewDeviceKeyNotFound(Exception):
+    """New device key not found!"""
