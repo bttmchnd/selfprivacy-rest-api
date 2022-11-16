@@ -20,6 +20,8 @@ from selfprivacy_api.repositories.tokens.abstract_tokens_repository import (
 )
 from mnemonic import Mnemonic
 
+DATETIME_FORMAT = "%Y-%m-%dT%H:%M:%S.%f"
+
 
 class JsonTokensRepository(AbstractTokensRepository):
     def get_token_by_token_string(self, token_string: str) -> Optional[Token]:
@@ -75,7 +77,7 @@ class JsonTokensRepository(AbstractTokensRepository):
                 {
                     "token": new_token.token,
                     "name": new_token.device_name,
-                    "date": new_token.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
+                    "date": new_token.created_at.strftime(DATETIME_FORMAT),
                 }
             )
         return new_token
@@ -100,7 +102,7 @@ class JsonTokensRepository(AbstractTokensRepository):
                 if userdata_token["name"] == input_token.device_name:
                     userdata_token["token"] = new_token.token
                     userdata_token["date"] = (
-                        new_token.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
+                        new_token.created_at.strftime(DATETIME_FORMAT),
                     )
 
                     return new_token
@@ -135,7 +137,7 @@ class JsonTokensRepository(AbstractTokensRepository):
         with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
             tokens_file["recovery_token"] = {
                 "token": recovery_key.key,
-                "date": recovery_key.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
+                "date": recovery_key.created_at.strftime(DATETIME_FORMAT),
                 "expiration": recovery_key.expires_at,
                 "uses_left": recovery_key.uses_left,
             }
@@ -170,7 +172,7 @@ class JsonTokensRepository(AbstractTokensRepository):
                 {
                     "token": new_token.token,
                     "name": new_token.device_name,
-                    "date": new_token.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
+                    "date": new_token.created_at.strftime(DATETIME_FORMAT),
                 }
             )
 
@@ -189,10 +191,8 @@ class JsonTokensRepository(AbstractTokensRepository):
         with WriteUserData(UserDataFiles.TOKENS) as tokens_file:
             tokens_file["new_device"] = {
                 "token": new_device_key.key,
-                "date": new_device_key.created_at.strftime("%Y-%m-%d %H:%M:%S.%f"),
-                "expiration": new_device_key.expires_at.strftime(
-                    "%Y-%m-%d %H:%M:%S.%f"
-                ),
+                "date": new_device_key.created_at.strftime(DATETIME_FORMAT),
+                "expiration": new_device_key.expires_at.strftime(DATETIME_FORMAT),
             }
 
         return new_device_key

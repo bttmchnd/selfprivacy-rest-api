@@ -2,7 +2,7 @@
 # pylint: disable=unused-argument
 # pylint: disable=missing-function-docstring
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 
@@ -112,7 +112,22 @@ def tokens(mocker, datadir):
             "token": "KG9ni-B-CMPk327Zv1qC7YBQaUGaBUcgdkvMvQ2atFI",
             "name": "primary_token",
             "date": "2022-07-15 17:41:31.675698",
-        }
+        },
+        {
+            "token": "3JKgLOtFu6ZHgE4OU-R-VdW47IKpg-YQL0c6n7bol68",
+            "name": "second_token",
+            "date": "2022-07-15 17:41:31.675698Z",
+        },
+        {
+            "token": "LYiwFDekvALKTQSjk7vtMQuNP_6wqKuV-9AyMKytI_8",
+            "name": "third_token",
+            "date": "2022-07-15T17:41:31.675698Z",
+        },
+        {
+            "token": "dD3CFPcEZvapscgzWb7JZTLog7OMkP7NzJeu2fAazXM",
+            "name": "forth_token",
+            "date": "2022-07-15T17:41:31.675698",
+        },
     ]
     return datadir
 
@@ -163,7 +178,22 @@ def test_get_tokens(tokens):
             token="KG9ni-B-CMPk327Zv1qC7YBQaUGaBUcgdkvMvQ2atFI",
             device_name="primary_token",
             created_at=datetime(2022, 7, 15, 17, 41, 31, 675698),
-        )
+        ),
+        Token(
+            token="3JKgLOtFu6ZHgE4OU-R-VdW47IKpg-YQL0c6n7bol68",
+            device_name="second_token",
+            created_at=datetime(2022, 7, 15, 17, 41, 31, 675698, tzinfo=timezone.utc),
+        ),
+        Token(
+            token="LYiwFDekvALKTQSjk7vtMQuNP_6wqKuV-9AyMKytI_8",
+            device_name="third_token",
+            created_at=datetime(2022, 7, 15, 17, 41, 31, 675698, tzinfo=timezone.utc),
+        ),
+        Token(
+            token="dD3CFPcEZvapscgzWb7JZTLog7OMkP7NzJeu2fAazXM",
+            device_name="forth_token",
+            created_at=datetime(2022, 7, 15, 17, 41, 31, 675698),
+        ),
     ]
 
 
@@ -186,7 +216,23 @@ def test_delete_token(tokens, datadir):
     )
 
     assert repo.delete_token(input_token) is None
-    assert read_json(datadir / "tokens.json")["tokens"] == []
+    assert read_json(datadir / "tokens.json")["tokens"] == [
+        {
+            "token": "3JKgLOtFu6ZHgE4OU-R-VdW47IKpg-YQL0c6n7bol68",
+            "name": "second_token",
+            "date": "2022-07-15 17:41:31.675698Z",
+        },
+        {
+            "token": "LYiwFDekvALKTQSjk7vtMQuNP_6wqKuV-9AyMKytI_8",
+            "name": "third_token",
+            "date": "2022-07-15T17:41:31.675698Z",
+        },
+        {
+            "token": "dD3CFPcEZvapscgzWb7JZTLog7OMkP7NzJeu2fAazXM",
+            "name": "forth_token",
+            "date": "2022-07-15T17:41:31.675698",
+        },
+    ]
 
 
 def test_delete_not_found_token(tokens, datadir):
@@ -245,7 +291,7 @@ def test_create_recovery_key(tokens, mock_recovery_key_generate, datadir):
     assert repo.create_recovery_key(uses_left=1, expiration=None) is not None
     assert read_json(datadir / "tokens.json")["recovery_token"] == {
         "token": "889bf49c1d3199d71a2e704718772bd53a422020334db051",
-        "date": "2022-07-15 17:41:31.675698",
+        "date": "2022-07-15T17:41:31.675698",
         "expiration": None,
         "uses_left": 1,
     }
@@ -256,8 +302,8 @@ def test_get_new_device_key(tokens, mock_new_device_key_generate, datadir):
 
     assert repo.get_new_device_key() is not None
     assert read_json(datadir / "tokens.json")["new_device"] == {
-        "date": "2022-07-15 17:41:31.675698",
-        "expiration": "2022-07-15 17:41:31.675698",
+        "date": "2022-07-15T17:41:31.675698",
+        "expiration": "2022-07-15T17:41:31.675698",
         "token": "43478d05b35e4781598acd76e33832bb",
     }
 
@@ -395,7 +441,22 @@ def test_use_mnemonic_recovery_key(datadir, tokens, mock_generate_token):
             "token": "KG9ni-B-CMPk327Zv1qC7YBQaUGaBUcgdkvMvQ2atFI",
         },
         {
-            "date": "2022-11-14 06:06:32.777123",
+            "token": "3JKgLOtFu6ZHgE4OU-R-VdW47IKpg-YQL0c6n7bol68",
+            "name": "second_token",
+            "date": "2022-07-15 17:41:31.675698Z",
+        },
+        {
+            "token": "LYiwFDekvALKTQSjk7vtMQuNP_6wqKuV-9AyMKytI_8",
+            "name": "third_token",
+            "date": "2022-07-15T17:41:31.675698Z",
+        },
+        {
+            "token": "dD3CFPcEZvapscgzWb7JZTLog7OMkP7NzJeu2fAazXM",
+            "name": "forth_token",
+            "date": "2022-07-15T17:41:31.675698",
+        },
+        {
+            "date": "2022-11-14T06:06:32.777123",
             "name": "newdevice",
             "token": "ur71mC4aiI6FIYAN--cTL-38rPHS5D6NuB1bgN_qKF4",
         },
