@@ -19,6 +19,7 @@ from selfprivacy_api.migrations.migrate_to_selfprivacy_channel import (
 )
 from selfprivacy_api.migrations.mount_volume import MountVolume
 from selfprivacy_api.migrations.providers import CreateProviderFields
+from selfprivacy_api.migrations.redis_tokens import LoadTokensToRedis
 
 migrations = [
     FixNixosConfigBranch(),
@@ -27,6 +28,7 @@ migrations = [
     MountVolume(),
     CheckForFailedBindsMigration(),
     CreateProviderFields(),
+    LoadTokensToRedis(),
 ]
 
 
