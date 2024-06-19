@@ -63,14 +63,13 @@ class Bitwarden(Service):
     def get_status() -> ServiceStatus:
         """
         Return Bitwarden status from systemd.
-        Use command return code to determine status.
-
-        Return code 0 means service is running.
-        Return code 1 or 2 means service is in error stat.
-        Return code 3 means service is stopped.
-        Return code 4 means service is off.
+        If backup fails, will return FAILED regardless of Bitwarden status.
         """
-        return get_service_status("vaultwarden.service")
+        backup_service_status = get_service_status("backup-vaultwarden.service")
+        if backup_service_status == ServiceStatus.FAILED:
+            return backup_service_status
+        else:
+            return get_service_status("vaultwarden.service")
 
     @staticmethod
     def stop():
