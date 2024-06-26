@@ -13,7 +13,7 @@ class VolumeNotFoundError(Exception):
     pass
 
 
-def move_service(service_id: str, volume_name: str) -> Job:
+def move_service(service_id: str, volume_name: str, is_provider_volume: bool) -> Job:
     service = get_service_by_id(service_id)
     if service is None:
         raise ServiceNotFoundError(f"No such service:{service_id}")
@@ -27,7 +27,7 @@ def move_service(service_id: str, volume_name: str) -> Job:
     job = Jobs.add(
         type_id=f"services.{service.get_id()}.move",
         name=f"Move {service.get_display_name()}",
-        description=f"Moving {service.get_display_name()} data to {volume.get_display_name().lower()}",
+        description=f"Moving {service.get_display_name()} data to {volume.get_display_name(is_provider_volume).lower()}",
     )
 
     move_service_task(service, volume, job)
