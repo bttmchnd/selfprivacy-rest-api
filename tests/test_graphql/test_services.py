@@ -280,7 +280,6 @@ def api_move_by_name(client, service_id: str, location: str) -> dict:
                 "input": {
                     "serviceId": service_id,
                     "location": location,
-                    "isProviderVolume": False,
                 }
             },
         },

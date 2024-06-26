@@ -90,10 +90,10 @@ class BlockDevice:
     def __hash__(self):
         return hash(self.name)
 
-    def get_display_name(self, is_provider_volume: Optional[bool]) -> str:
+    def get_display_name(self) -> str:
         if self.is_root():
             return "System disk"
-        elif is_provider_volume:
+        elif self.model == "Volume":
             return "Expandable volume"
         else:
             return self.name

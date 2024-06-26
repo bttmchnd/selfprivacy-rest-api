@@ -39,7 +39,6 @@ class MoveServiceInput:
 
     service_id: str
     location: str
-    is_provider_volume: bool
 
 
 @strawberry.type
@@ -171,9 +170,7 @@ class ServicesMutations:
             )
 
         try:
-            job = move_service(
-                input.service_id, input.location, input.is_provider_volume
-            )
+            job = move_service(input.service_id, input.location)
 
         except (ServiceNotFoundError, VolumeNotFoundError) as e:
             return ServiceJobMutationReturn(
