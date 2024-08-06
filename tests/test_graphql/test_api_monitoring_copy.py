@@ -32,13 +32,13 @@ def mock_send_query(request, mocker):
     ):
         return {
             "resultType": "matrix",
-            "result": map(
+            "result": list(map(
                 lambda x: {
                     "metric": {param[0]: f"metric-{x}"},
                     "values": [[0, "zero"]],
                 },
                 range(0, param[1]),
-            ),
+            )),
         }
 
     mock = mocker.patch(
