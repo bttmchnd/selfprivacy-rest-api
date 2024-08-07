@@ -43,7 +43,6 @@ def mock_send_query(request, mocker):
 
     mock = mocker.patch(
         "selfprivacy_api.utils.monitoring.MonitoringQueries._send_range_query",
-        # "selfprivacy_api.graphql.queries.monitoring._send_query",
         send_query,
     )
 
@@ -369,8 +368,8 @@ def test_graphql_get_disk_usage_with_options(
     assert data == {
         "monitoring": {
             "diskUsage": {
-                "start": '2024-07-04T23:35:08',
-                "end": '2024-07-04T23:55:19',
+                "start": "2024-07-04T23:35:08",
+                "end": "2024-07-04T23:55:19",
                 "step": 90,
                 "overallUsage": {
                     "metrics": [
@@ -417,6 +416,7 @@ def test_graphql_get_memory_usage(
     assert data == ["test result"]
 
 
+@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
 def test_graphql_get_memory_usage_with_options(
     client,
     authorized_client,
@@ -447,6 +447,7 @@ def test_graphql_get_memory_usage_unauthorized(client):
     assert_empty(response)
 
 
+@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
 def test_graphql_get_cpu_usage(
     client,
     authorized_client,
@@ -462,6 +463,7 @@ def test_graphql_get_cpu_usage(
     assert data == ["test result"]
 
 
+@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
 def test_graphql_get_cpu_usage_with_options(
     client,
     authorized_client,
@@ -492,6 +494,7 @@ def test_graphql_get_cpu_usage_unauthorized(client):
     assert_empty(response)
 
 
+@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
 def test_graphql_get_network_usage(
     client,
     authorized_client,
