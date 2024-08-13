@@ -129,7 +129,7 @@ class MonitoringQueries:
                 map(
                     lambda x: MonitoringMetric(
                         metric_id=MonitoringQueries._clean_slice_id(
-                            x["metric"][id_key], clean_id=clean_id
+                            x["metric"].get(id_key, "unknown"), clean_id=clean_id
                         ),
                         values=[
                             MonitoringQueries._prometheus_value_to_monitoring_value(
@@ -145,7 +145,7 @@ class MonitoringQueries:
                 map(
                     lambda x: MonitoringMetric(
                         metric_id=MonitoringQueries._clean_slice_id(
-                            x["metric"][id_key], clean_id=clean_id
+                            x["metric"].get(id_key, "unknown"), clean_id=clean_id
                         ),
                         values=list(
                             map(
