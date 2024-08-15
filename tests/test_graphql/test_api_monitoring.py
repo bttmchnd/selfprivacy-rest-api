@@ -24,7 +24,7 @@ def mock_get_status_active(mocker):
 
 
 @pytest.fixture
-def mock_send_query(request, mocker):
+def mock_send_range_query(request, mocker):
     param = request.param
 
     def send_query(
@@ -44,9 +44,33 @@ def mock_send_query(request, mocker):
         }
 
     mock = mocker.patch(
+        "selfprivacy_api.utils.monitoring.MonitoringQueries._send_range_query",
+        send_query,
+    )
+
+    return mock
+
+
+@pytest.fixture
+def mock_send_query(request, mocker):
+    param = request.param
+
+    def send_query(query: str, result_type: Optional[str] = None):
+        return {
+            "resultType": "matrix",
+            "result": list(
+                map(
+                    lambda x: {
+                        "metric": {param[0]: f"metric-{x}"},
+                        "values": [[0, f"/slice_name_{x}.slice"]],
+                    },
+                    range(0, param[1]),
+                )
+            ),
+        }
+
+    mock = mocker.patch(
         "selfprivacy_api.utils.monitoring.MonitoringQueries._send_query",
-        # "selfprivacy_api.utils.monitoring.MonitoringQueries._send_range_query",
-        # "selfprivacy_api.graphql.queries.monitoring._send_query",
         send_query,
     )
 
@@ -309,11 +333,11 @@ query Query($end: DateTime, $start: DateTime, $step: Int) {
 """
 
 
-@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 def test_graphql_get_disk_usage(
     client,
     authorized_client,
-    mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -349,11 +373,11 @@ def test_graphql_get_disk_usage(
     }
 
 
-@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 def test_graphql_get_disk_usage_with_options(
     client,
     authorized_client,
-    mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -404,11 +428,13 @@ def test_graphql_get_disk_usage_unauthorized(client):
     assert_empty(response)
 
 
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 @pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
 def test_graphql_get_memory_usage(
     client,
     authorized_client,
     mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -417,14 +443,76 @@ def test_graphql_get_memory_usage(
     )
 
     data = get_data(response)
-    assert data == ["test result"]
+    assert data == {
+        "monitoring": {
+            "memoryUsage": {
+                "averageUsageByService": {
+                    "metrics": [
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_0.slice",
+                                },
+                            ],
+                        },
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_1.slice",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "end": None,
+                "maxUsageByService": {
+                    "metrics": [
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_0.slice",
+                                },
+                            ],
+                        },
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_1.slice",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "overallUsage": {
+                    "values": [
+                        {
+                            "timestamp": "1970-01-01T00:00:00",
+                            "value": "zero",
+                        },
+                    ],
+                },
+                "start": None,
+                "step": 60,
+            },
+        },
+    }
 
 
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 @pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
 def test_graphql_get_memory_usage_with_options(
     client,
     authorized_client,
     mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -440,7 +528,67 @@ def test_graphql_get_memory_usage_with_options(
     )
 
     data = get_data(response)
-    assert data == ["test result"]
+    assert data == {
+        "monitoring": {
+            "memoryUsage": {
+                "averageUsageByService": {
+                    "metrics": [
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_0.slice",
+                                },
+                            ],
+                        },
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_1.slice",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "end": "2024-07-04T23:55:19",
+                "maxUsageByService": {
+                    "metrics": [
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_0.slice",
+                                },
+                            ],
+                        },
+                        {
+                            "metricId": "unknown",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "/slice_name_1.slice",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "overallUsage": {
+                    "values": [
+                        {
+                            "timestamp": "1970-01-01T00:00:00",
+                            "value": "zero",
+                        },
+                    ],
+                },
+                "start": "2024-07-04T23:35:08",
+                "step": 90,
+            },
+        },
+    }
 
 
 def test_graphql_get_memory_usage_unauthorized(client):
@@ -451,11 +599,11 @@ def test_graphql_get_memory_usage_unauthorized(client):
     assert_empty(response)
 
 
-@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 def test_graphql_get_cpu_usage(
     client,
     authorized_client,
-    mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -464,14 +612,30 @@ def test_graphql_get_cpu_usage(
     )
 
     data = get_data(response)
-    assert data == ["test result"]
+    assert data == {
+        "monitoring": {
+            "cpuUsage": {
+                "end": None,
+                "overallUsage": {
+                    "values": [
+                        {
+                            "timestamp": "1970-01-01T00:00:00",
+                            "value": "zero",
+                        },
+                    ],
+                },
+                "start": None,
+                "step": 60,
+            },
+        },
+    }
 
 
-@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 def test_graphql_get_cpu_usage_with_options(
     client,
     authorized_client,
-    mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -487,7 +651,23 @@ def test_graphql_get_cpu_usage_with_options(
     )
 
     data = get_data(response)
-    assert data == ["test result"]
+    assert data == {
+        "monitoring": {
+            "cpuUsage": {
+                "end": "2024-07-04T23:55:19",
+                "overallUsage": {
+                    "values": [
+                        {
+                            "timestamp": "1970-01-01T00:00:00",
+                            "value": "zero",
+                        },
+                    ],
+                },
+                "start": "2024-07-04T23:35:08",
+                "step": 90,
+            },
+        },
+    }
 
 
 def test_graphql_get_cpu_usage_unauthorized(client):
@@ -498,11 +678,11 @@ def test_graphql_get_cpu_usage_unauthorized(client):
     assert_empty(response)
 
 
-@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 def test_graphql_get_network_usage(
     client,
     authorized_client,
-    mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -511,14 +691,44 @@ def test_graphql_get_network_usage(
     )
 
     data = get_data(response)
-    assert data == ["test result"]
+    assert data == {
+        "monitoring": {
+            "networkUsage": {
+                "end": None,
+                "overallUsage": {
+                    "metrics": [
+                        {
+                            "metricId": "/unknown.slice",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "zero",
+                                },
+                            ],
+                        },
+                        {
+                            "metricId": "/unknown.slice",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "zero",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "start": None,
+                "step": 60,
+            },
+        },
+    }
 
 
-@pytest.mark.parametrize("mock_send_query", [["device", 2]], indirect=True)
+@pytest.mark.parametrize("mock_send_range_query", [["device", 2]], indirect=True)
 def test_graphql_get_network_usage_with_options(
     client,
     authorized_client,
-    mock_send_query,
+    mock_send_range_query,
     mock_get_status_active,
 ):
     response = authorized_client.post(
@@ -534,7 +744,37 @@ def test_graphql_get_network_usage_with_options(
     )
 
     data = get_data(response)
-    assert data == ["test result"]
+    assert data == {
+        "monitoring": {
+            "networkUsage": {
+                "end": "2024-07-04T23:55:19",
+                "overallUsage": {
+                    "metrics": [
+                        {
+                            "metricId": "/unknown.slice",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "zero",
+                                },
+                            ],
+                        },
+                        {
+                            "metricId": "/unknown.slice",
+                            "values": [
+                                {
+                                    "timestamp": "1970-01-01T00:00:00",
+                                    "value": "zero",
+                                },
+                            ],
+                        },
+                    ],
+                },
+                "start": "2024-07-04T23:35:08",
+                "step": 90,
+            },
+        },
+    }
 
 
 def test_graphql_get_network_usage_unauthorized(client):
