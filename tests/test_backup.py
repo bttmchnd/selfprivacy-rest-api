@@ -13,6 +13,7 @@ from selfprivacy_api.utils.huey import huey
 
 
 from selfprivacy_api.services.service import ServiceStatus
+from selfprivacy_api.services import ServiceManager
 
 from selfprivacy_api.graphql.queries.providers import BackupProvider as ProviderEnum
 from selfprivacy_api.graphql.common_types.backup import (
@@ -43,6 +44,7 @@ from selfprivacy_api.backup.local_secret import LocalBackupSecret
 from selfprivacy_api.backup.jobs import get_backup_fail
 
 from tests.common import assert_job_errored
+from tests.test_dkim import dkim_file
 
 
 REPO_NAME = "test_backup"
@@ -483,19 +485,20 @@ def restore_strategy(request) -> RestoreStrategy:
         return RestoreStrategy.INPLACE
 
 
-@pytest.fixture(params=["failed", "healthy"])
-def failed(request) -> bool:
-    if request.param == "failed":
-        return True
-    return False
+@pytest.fixture(params=["failed", "healthy", "fail_to_stop"])
+def failed(request) -> str:
+    return request.param
 
 
 def test_restore_snapshot_task(
     backups, dummy_service, restore_strategy, simulated_service_stopping_delay, failed
 ):
     dummy_service.set_delay(simulated_service_stopping_delay)
-    if failed:
+    if failed == "failed":
         dummy_service.set_status(ServiceStatus.FAILED)
+
+    if failed == "fail_to_stop":
+        dummy_service.simulate_fail_to_stop(True)
 
     Backups.back_up(dummy_service)
     snaps = Backups.get_snapshots(dummy_service)
@@ -791,3 +794,28 @@ def test_cache_invalidaton_task(backups, dummy_service):
 
     reload_snapshot_cache()
     assert len(Storage.get_cached_snapshots()) == 1
+
+
+def test_service_manager_backup_snapshot_persists(backups, generic_userdata, dkim_file):
+    # There was a bug with snapshot disappearance due to post_restore hooks, checking for that
+    manager = ServiceManager.get_service_by_id("api")
+    assert manager is not None
+
+    snapshot = Backups.back_up(manager)
+
+    Backups.force_snapshot_cache_reload()
+    ids = [snap.id for snap in Backups.get_all_snapshots()]
+    assert snapshot.id in ids
+
+
+def test_service_manager_backs_up_without_crashing(
+    backups, generic_userdata, dkim_file, dummy_service
+):
+    """
+    Service manager is special and needs testing.
+    """
+    manager = ServiceManager.get_service_by_id("api")
+    assert manager is not None
+
+    snapshot = Backups.back_up(manager)
+    Backups.restore_snapshot(snapshot)

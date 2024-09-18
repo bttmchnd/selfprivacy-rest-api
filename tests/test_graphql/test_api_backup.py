@@ -1,21 +1,45 @@
 from os import path
+from os import mkdir
+
 from tests.test_backup import backups
 from tests.common import generate_backup_query
 
 
 import selfprivacy_api.services as all_services
-from selfprivacy_api.services import get_service_by_id
+from selfprivacy_api.services import ServiceManager
 from selfprivacy_api.graphql.common_types.service import service_to_graphql_service
 from selfprivacy_api.graphql.common_types.backup import (
     _AutobackupQuotas,
     AutobackupQuotas,
 )
 from selfprivacy_api.jobs import Jobs, JobStatus
+from selfprivacy_api.backup.storage import Storage
+from selfprivacy_api.backup.local_secret import LocalBackupSecret
+
+from tests.test_graphql.test_services import (
+    only_dummy_service_and_api,
+    only_dummy_service,
+    dkim_file,
+)
+from selfprivacy_api.services import CONFIG_STASH_DIR
+
 
 API_RELOAD_SNAPSHOTS = """
 mutation TestSnapshotsReload {
     backup {
         forceSnapshotsReload {
+            success
+            message
+            code
+        }
+    }
+}
+"""
+
+API_TOTAL_BACKUP = """
+mutation TestForcedAutobackup {
+    backup {
+         totalBackup{
             success
             message
             code
@@ -140,6 +164,18 @@ mutation TestForgetSnapshot($snapshot_id: String!) {
 }
 """
 
+API_LAST_SLICE_QUERY = """
+lastSlice {
+    id
+    service {
+        id
+        displayName
+    }
+    createdAt
+    reason
+}
+"""
+
 API_SNAPSHOTS_QUERY = """
 allSnapshots {
     id
@@ -150,6 +186,17 @@ allSnapshots {
     createdAt
     reason
 }
+"""
+
+API_BACKUP_SETTINGS_QUERY = """
+configuration {
+        provider
+        encryptionKey
+        isInitialized
+        autobackupPeriod
+        locationName
+        locationId
+    }
 """
 
 API_BACK_UP_MUTATION = """
@@ -246,8 +293,25 @@ def api_reload_snapshots(authorized_client):
     return response
 
 
-def api_init_without_key(
-    authorized_client, kind, login, password, location_name, location_id
+def api_total_backup(authorized_client):
+    response = authorized_client.post(
+        "/graphql",
+        json={
+            "query": API_TOTAL_BACKUP,
+            "variables": {},
+        },
+    )
+    return response
+
+
+def api_init(
+    authorized_client,
+    kind,
+    login,
+    password,
+    location_name,
+    location_id,
+    local_secret=None,
 ):
     response = authorized_client.post(
         "/graphql",
@@ -260,6 +324,7 @@ def api_init_without_key(
                     "locationName": location_name,
                     "login": login,
                     "password": password,
+                    "localSecret": local_secret,
                 }
             },
         },
@@ -299,6 +364,28 @@ def api_snapshots(authorized_client):
     return result
 
 
+def api_last_slice(authorized_client):
+    response = authorized_client.post(
+        "/graphql",
+        json={"query": generate_backup_query([API_LAST_SLICE_QUERY])},
+    )
+    data = get_data(response)
+    result = data["backup"]["lastSlice"]
+    assert result is not None
+    return result
+
+
+def api_settings(authorized_client):
+    response = authorized_client.post(
+        "/graphql",
+        json={"query": generate_backup_query([API_BACKUP_SETTINGS_QUERY])},
+    )
+    data = get_data(response)
+    result = data["backup"]["configuration"]
+    assert result is not None
+    return result
+
+
 def test_dummy_service_convertible_to_gql(dummy_service):
     gql_service = service_to_graphql_service(dummy_service)
     assert gql_service is not None
@@ -315,7 +402,7 @@ def test_snapshots_orphaned_service(authorized_client, dummy_service, backups):
     assert len(snaps) == 1
 
     all_services.services.remove(dummy_service)
-    assert get_service_by_id(dummy_service.get_id()) is None
+    assert ServiceManager.get_service_by_id(dummy_service.get_id()) is None
 
     snaps = api_snapshots(authorized_client)
     assert len(snaps) == 1
@@ -354,9 +441,7 @@ def test_restore(authorized_client, dummy_service, backups):
 
 def test_reinit(authorized_client, dummy_service, tmpdir, backups):
     test_repo_path = path.join(tmpdir, "not_at_all_sus")
-    response = api_init_without_key(
-        authorized_client, "FILE", "", "", test_repo_path, ""
-    )
+    response = api_init(authorized_client, "FILE", "", "", test_repo_path, "")
     data = get_data(response)["backup"]["initializeRepository"]
     assert_ok(data)
     configuration = data["configuration"]
@@ -372,6 +457,67 @@ def test_reinit(authorized_client, dummy_service, tmpdir, backups):
     job = data["job"]
 
     assert Jobs.get_job(job["uid"]).status == JobStatus.FINISHED
+
+
+def test_migrate_backup_repo(authorized_client, dummy_service, tmpdir, backups):
+    """
+    Simulate the workflow of migrating to a new server
+    """
+    # Using an alternative path to be sure that we do not
+    # match only by incident
+    test_repo_path = path.join(tmpdir, "not_at_all_sus")
+    response = api_init(authorized_client, "FILE", "", "", test_repo_path, "")
+    data = get_data(response)["backup"]["initializeRepository"]
+    assert_ok(data)
+    snaps = api_snapshots(authorized_client)
+    assert snaps == []
+
+    # Now, forget what we just did
+    del test_repo_path
+    del response
+    del data
+    del snaps
+
+    # I am a user at my old machine, I make a backup
+    response = api_backup(authorized_client, dummy_service)
+    data = get_data(response)["backup"]["startBackup"]
+    assert_ok(data)
+
+    # Then oh no, we need to migrate, we get our settings.
+    # Because we have forgot everything 2000 times already
+    # Was years, was years.
+    # I still remember login though
+    configuration = api_settings(authorized_client)
+
+    # Ok. Let's now go to another machine
+    # Another machine will not have any settings at all
+
+    Storage.reset()
+    LocalBackupSecret._full_reset()
+
+    # That's it, nothing left
+    new_configuration = api_settings(authorized_client)
+    assert new_configuration["isInitialized"] is False
+
+    # Reinit
+    response = api_init(
+        authorized_client,
+        kind=configuration["provider"],
+        login="",  # user provides login and password, configuration endpoint does not
+        password="",  # empty for file based repository
+        location_name=configuration["locationName"],
+        location_id=configuration["locationId"],
+        local_secret=configuration["encryptionKey"],
+    )
+    data = get_data(response)["backup"]["initializeRepository"]
+    assert_ok(data)
+    assert data["configuration"] == configuration
+
+    new_configuration = api_settings(authorized_client)
+    assert new_configuration == configuration
+
+    snaps = api_snapshots(authorized_client)
+    assert len(snaps) == 1
 
 
 def test_remove(authorized_client, generic_userdata, backups):
@@ -464,6 +610,33 @@ def test_reload_snapshots_bare_bare_bare(authorized_client, dummy_service, backu
     assert snaps == []
 
 
+def test_induce_autobackup_if_dir_exists(
+    authorized_client, only_dummy_service_and_api, backups
+):
+    # mkdir(CONFIG_STASH_DIR)
+    dummy_service = only_dummy_service_and_api
+
+    response = api_total_backup(authorized_client)
+    # raise ValueError(get_data(response))
+    data = get_data(response)["backup"]["totalBackup"]
+    assert_ok(data)
+
+    snaps = api_snapshots(authorized_client)
+    assert len(snaps) == 2
+
+
+def test_induce_autobackup(authorized_client, only_dummy_service_and_api, backups):
+    dummy_service = only_dummy_service_and_api
+
+    response = api_total_backup(authorized_client)
+    # raise ValueError(get_data(response))
+    data = get_data(response)["backup"]["totalBackup"]
+    assert_ok(data)
+
+    snaps = api_snapshots(authorized_client)
+    assert len(snaps) == 2
+
+
 def test_reload_snapshots(authorized_client, dummy_service, backups):
     response = api_backup(authorized_client, dummy_service)
     data = get_data(response)["backup"]["startBackup"]
@@ -501,3 +674,10 @@ def test_forget_nonexistent_snapshot(authorized_client, dummy_service, backups):
 
     snaps = api_snapshots(authorized_client)
     assert len(snaps) == 0
+
+
+def test_last_slice(authorized_client, only_dummy_service_and_api, backups):
+    api_total_backup(authorized_client)
+    snaps = api_last_slice(authorized_client)
+
+    assert len(snaps) == 2
