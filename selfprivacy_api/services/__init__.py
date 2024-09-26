@@ -83,11 +83,13 @@ class ServiceManager(Service):
         ip6 = network_utils.get_ip6()
         dns_records: list[ServiceDnsRecord] = [
             ServiceDnsRecord(
-                type="A",
-                name="api",
-                content=ip4,
+                type="CAA",
+                # name=get_domain(),
+                name="bloodwine",
+                # content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
+                content='128 issue "letsencrypt.org"',
                 ttl=3600,
-                display_name="SelfPrivacy API",
+                display_name="CAA for LetsEncrypt",
             ),
         ]
 
@@ -104,13 +106,12 @@ class ServiceManager(Service):
 
         dns_records.append(
             ServiceDnsRecord(
-                type="CAA",
-                name=get_domain(),
-                # content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
-                content='128 issue "letsencrypt.org"',
+                type="A",
+                name="api",
+                content=ip4,
                 ttl=3600,
-                display_name="CAA for LetsEncrypt",
-            )
+                display_name="SelfPrivacy API",
+            ),
         )
 
         for service in ServiceManager.get_enabled_services():
