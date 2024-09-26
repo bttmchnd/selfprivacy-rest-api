@@ -43,11 +43,11 @@ def read_account_uri() -> str:
             return account_info["registration"]["uri"]
 
     except FileNotFoundError:
-        print(f"Account file not found: {ACCOUNT_PATH}")
+        raise FileNotFoundError(f"Account file not found: {ACCOUNT_PATH}")
     except json.JSONDecodeError:
-        print(f"Can not decode JSON file: {ACCOUNT_PATH}")
+        raise json.JSONDecodeError(f"Can not decode JSON file: {ACCOUNT_PATH}")
     except KeyError:
-        print(f"URI not found in JSON file {ACCOUNT_PATH}")
+        raise KeyError(f"URI not found in JSON file {ACCOUNT_PATH}")
 
 
 class ServiceManager(Service):
@@ -106,7 +106,8 @@ class ServiceManager(Service):
             ServiceDnsRecord(
                 type="CAA",
                 name=get_domain(),
-                content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
+                # content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
+                content='128 issue "letsencrypt.org"',
                 ttl=3600,
                 display_name="CAA for LetsEncrypt",
             )
