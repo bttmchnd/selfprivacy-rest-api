@@ -8,6 +8,7 @@ from os import makedirs
 from os import listdir
 from os.path import join
 from pathlib import Path
+import glob
 import json
 
 from selfprivacy_api.services.bitwarden import Bitwarden
@@ -31,23 +32,30 @@ from shutil import copyfile, copytree, rmtree
 
 CONFIG_STASH_DIR = "/etc/selfprivacy/dump"
 
-ACCOUNT_PATH = Path(
+ACCOUNT_PATH_PATTERN = (
     "/var/lib/acme/.lego/accounts/*/acme-v02.api.letsencrypt.org/*/account.json"
 )
 
 
 def read_account_uri() -> str:
     try:
-        with ACCOUNT_PATH.open("r") as file:
+        account_file = glob.glob(ACCOUNT_PATH_PATTERN)
+
+        if not account_file:
+            raise FileNotFoundError(
+                f"No account files found matching: {ACCOUNT_PATH_PATTERN}"
+            )
+
+        with account_file[0].open("r") as file:
             account_info = json.load(file)
             return account_info["registration"]["uri"]
 
     except FileNotFoundError:
-        raise FileNotFoundError(f"Account file not found: {ACCOUNT_PATH}")
+        raise FileNotFoundError(f"Can't open: {account_file}")
     except json.JSONDecodeError:
-        raise json.JSONDecodeError(f"Can not decode JSON file: {ACCOUNT_PATH}")
+        raise json.JSONDecodeError(f"Can not decode JSON file: {ACCOUNT_PATH_PATTERN}")
     except KeyError:
-        raise KeyError(f"URI not found in JSON file {ACCOUNT_PATH}")
+        raise KeyError(f"URI not found in JSON file {ACCOUNT_PATH_PATTERN}")
 
 
 class ServiceManager(Service):
