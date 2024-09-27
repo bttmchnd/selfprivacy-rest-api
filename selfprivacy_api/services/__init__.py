@@ -46,7 +46,7 @@ def read_account_uri() -> str:
                 f"No account files found matching: {ACCOUNT_PATH_PATTERN}"
             )
 
-        with account_file[0].open("r") as file:
+        with open(account_file[0], "r") as file:
             account_info = json.load(file)
             return account_info["registration"]["uri"]
 
