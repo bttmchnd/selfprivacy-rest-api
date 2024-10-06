@@ -7,7 +7,6 @@ from os import path, remove
 from os import makedirs
 from os import listdir
 from os.path import join
-from pathlib import Path
 import glob
 import json
 
@@ -91,12 +90,12 @@ class ServiceManager(Service):
         ip6 = network_utils.get_ip6()
         dns_records: list[ServiceDnsRecord] = [
             ServiceDnsRecord(
-                type="A",
-                name="api",
-                content=ip4,
+                type="CAA",
+                name=get_domain(),
+                content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
                 ttl=3600,
-                display_name="SelfPrivacy API",
-            ),
+                display_name="CAA for LetsEncrypt",
+            )
         ]
 
         for service in ServiceManager.get_enabled_services():
