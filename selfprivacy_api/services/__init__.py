@@ -94,7 +94,7 @@ class ServiceManager(Service):
                 name=get_domain(),
                 content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
                 ttl=3600,
-                display_name="CAA for LetsEncrypt",
+                display_name="CAA record",
             )
         ]
 
