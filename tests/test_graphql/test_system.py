@@ -18,6 +18,14 @@ from tests.test_graphql.common import (
 from tests.test_dkim import no_dkim_file, dkim_file
 from tests.test_system import assert_provider
 
+from unittest.mock import mock_open
+
+
+@pytest.fixture
+def account_file_mock(mocker, datadir):
+    mocker.patch("glob.glob", return_value=[str(datadir / "account.json")])
+    return datadir
+
 
 @pytest.fixture
 def turned_on(mocker, datadir):
@@ -272,7 +280,12 @@ def is_dns_record_in_array(records, dns_record) -> bool:
 
 
 def test_graphql_get_domain(
-    authorized_client, mock_get_ip4, mock_get_ip6, turned_on, mock_dkim_key
+    authorized_client,
+    mock_get_ip4,
+    mock_get_ip6,
+    turned_on,
+    mock_dkim_key,
+    account_file_mock,
 ):
     """Test get domain"""
     response = authorized_client.post(
@@ -354,10 +367,24 @@ def test_graphql_get_domain(
             ttl=18000,
         ),
     )
+    assert is_dns_record_in_array(
+        dns_records,
+        dns_record(
+            name="test-domain.tld",
+            record_type="CAA",
+            content='128 issue "letsencrypt.org;accounturi=https://acme-v02.api.letsencrypt.org/acme/acct/234340396"',
+            ttl=3600,
+        ),
+    )
 
 
 def test_dns_records_no_duplicates(
-    authorized_client, mock_get_ip4, mock_get_ip6, turned_on, mock_dkim_key
+    authorized_client,
+    mock_get_ip4,
+    mock_get_ip6,
+    turned_on,
+    mock_dkim_key,
+    account_file_mock,
 ):
     """Check for duplicate DNS records"""
     response = authorized_client.post(
@@ -387,6 +414,7 @@ def test_graphql_get_domain_no_dkim(
     mock_get_ip6,
     no_dkim_file,
     turned_on,
+    account_file_mock,
 ):
     """Test no DKIM file situation gets properly handled"""
     response = authorized_client.post(
