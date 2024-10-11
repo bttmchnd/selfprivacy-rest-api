@@ -7,9 +7,8 @@ from os import path, remove
 from os import makedirs
 from os import listdir
 from os.path import join
-import glob
-import json
 
+from shutil import copyfile, copytree, rmtree
 from selfprivacy_api.services.bitwarden import Bitwarden
 from selfprivacy_api.services.forgejo import Forgejo
 from selfprivacy_api.services.jitsimeet import JitsiMeet
@@ -27,26 +26,9 @@ import selfprivacy_api.utils.network as network_utils
 from selfprivacy_api.services.api_icon import API_ICON
 from selfprivacy_api.utils import USERDATA_FILE, DKIM_DIR, SECRETS_FILE, get_domain
 from selfprivacy_api.utils.block_devices import BlockDevices
-from shutil import copyfile, copytree, rmtree
+from selfprivacy_api.utils import read_account_uri
 
 CONFIG_STASH_DIR = "/etc/selfprivacy/dump"
-
-ACCOUNT_PATH_PATTERN = (
-    "/var/lib/acme/.lego/accounts/*/acme-v02.api.letsencrypt.org/*/account.json"
-)
-
-
-def read_account_uri() -> str:
-    account_file = glob.glob(ACCOUNT_PATH_PATTERN)
-
-    if not account_file:
-        raise FileNotFoundError(
-            f"No account files found matching: {ACCOUNT_PATH_PATTERN}"
-        )
-
-    with open(account_file[0], "r") as file:
-        account_info = json.load(file)
-        return account_info["registration"]["uri"]
 
 
 class ServiceManager(Service):

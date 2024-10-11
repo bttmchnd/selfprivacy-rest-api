@@ -23,25 +23,34 @@ from unittest.mock import mock_open
 
 @pytest.fixture
 def account_file_mock(mocker, datadir):
-    mocker.patch("glob.glob", return_value=[str(datadir / "account.json")])
+    mocker.patch(
+        "selfprivacy_api.utils.__init__.glob.glob",
+        return_value=[str(datadir / "account.json")],
+    )
     return datadir
 
 
 @pytest.fixture
 def account_file_404(mocker, datadir):
-    mocker.patch("glob.glob", return_value=[])
+    mocker.patch("selfprivacy_api.utils.__init__.glob.glob", return_value=[])
     return datadir
 
 
 @pytest.fixture
 def no_uri_account_file_mock(mocker, datadir):
-    mocker.patch("glob.glob", return_value=[str(datadir / "no_uri_account.json")])
+    mocker.patch(
+        "selfprivacy_api.utils.__init__.glob.glob",
+        return_value=[str(datadir / "no_uri_account.json")],
+    )
     return datadir
 
 
 @pytest.fixture
 def blank_account_file_mock(mocker, datadir):
-    mocker.patch("glob.glob", return_value=[str(datadir / "blank_file_account.json")])
+    mocker.patch(
+        "selfprivacy_api.utils.__init__.glob.glob",
+        return_value=[str(datadir / "blank_file_account.json")],
+    )
     return datadir
 
 
