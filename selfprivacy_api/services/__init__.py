@@ -37,24 +37,16 @@ ACCOUNT_PATH_PATTERN = (
 
 
 def read_account_uri() -> str:
-    try:
-        account_file = glob.glob(ACCOUNT_PATH_PATTERN)
+    account_file = glob.glob(ACCOUNT_PATH_PATTERN)
 
-        if not account_file:
-            raise FileNotFoundError(
-                f"No account files found matching: {ACCOUNT_PATH_PATTERN}"
-            )
+    if not account_file:
+        raise FileNotFoundError(
+            f"No account files found matching: {ACCOUNT_PATH_PATTERN}"
+        )
 
-        with open(account_file[0], "r") as file:
-            account_info = json.load(file)
-            return account_info["registration"]["uri"]
-
-    except FileNotFoundError:
-        raise FileNotFoundError(f"Can't open: {account_file}")
-    except json.JSONDecodeError:
-        raise json.JSONDecodeError(f"Can not decode JSON file: {ACCOUNT_PATH_PATTERN}")
-    except KeyError:
-        raise KeyError(f"URI not found in JSON file {ACCOUNT_PATH_PATTERN}")
+    with open(account_file[0], "r") as file:
+        account_info = json.load(file)
+        return account_info["registration"]["uri"]
 
 
 class ServiceManager(Service):
@@ -88,15 +80,21 @@ class ServiceManager(Service):
     def get_all_required_dns_records() -> list[ServiceDnsRecord]:
         ip4 = network_utils.get_ip4()
         ip6 = network_utils.get_ip6()
-        dns_records: list[ServiceDnsRecord] = [
-            ServiceDnsRecord(
-                type="CAA",
-                name=get_domain(),
-                content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
-                ttl=3600,
-                display_name="CAA record",
+
+        dns_records: list[ServiceDnsRecord] = []
+
+        try:
+            dns_records.append(
+                ServiceDnsRecord(
+                    type="CAA",
+                    name=get_domain(),
+                    content=f'128 issue "letsencrypt.org;accounturi={read_account_uri()}"',
+                    ttl=3600,
+                    display_name="CAA record",
+                )
             )
-        ]
+        except Exception as e:
+            print(f"Error creating CAA: {e}")
 
         for service in ServiceManager.get_enabled_services():
             dns_records += service.get_dns_records(ip4, ip6)
