@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """SelfPrivacy server management API"""
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from strawberry.fastapi import GraphQLRouter
@@ -11,6 +13,7 @@ from selfprivacy_api.dependencies import get_api_version
 from selfprivacy_api.graphql.schema import schema
 from selfprivacy_api.migrations import run_migrations
 
+logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(message)s")
 
 app = FastAPI()
 
