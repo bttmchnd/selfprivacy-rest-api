@@ -10,6 +10,7 @@ from selfprivacy_api.services.service import Service, ServiceStatus
 from selfprivacy_api.services.nextcloud.icon import NEXTCLOUD_ICON
 from selfprivacy_api.services.config_item import (
     StringServiceConfigItem,
+    BoolServiceConfigItem,
     ServiceConfigItem,
 )
 from selfprivacy_api.utils.regex_strings import SUBDOMAIN_REGEX
@@ -26,6 +27,11 @@ class Nextcloud(Service):
             regex=SUBDOMAIN_REGEX,
             widget="subdomain",
         ),
+        "enableImageMagick": BoolServiceConfigItem(
+            id="enableImageMagick",
+            default_value=True,
+            description="Enable ImageMagick",
+        )
     }
 
     @staticmethod
