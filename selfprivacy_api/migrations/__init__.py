@@ -18,6 +18,9 @@ from selfprivacy_api.migrations.check_for_system_rebuild_jobs import (
 )
 from selfprivacy_api.migrations.add_roundcube import AddRoundcube
 from selfprivacy_api.migrations.add_monitoring import AddMonitoring
+from selfprivacy_api.migrations.replace_url_literals_with_strings import (
+    ReplaceUrlLiteralsWithStrings,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +29,7 @@ migrations = [
     CheckForSystemRebuildJobs(),
     AddMonitoring(),
     AddRoundcube(),
+    ReplaceUrlLiteralsWithStrings(),
 ]
 
 
