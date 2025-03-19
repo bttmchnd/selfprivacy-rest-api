@@ -21,6 +21,7 @@ from selfprivacy_api.migrations.add_monitoring import AddMonitoring
 from selfprivacy_api.migrations.replace_url_literals_with_strings import (
     ReplaceUrlLiteralsWithStrings,
 )
+from selfprivacy_api.migrations.call_flake import RemoveSpModulesInput
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ migrations = [
     AddMonitoring(),
     AddRoundcube(),
     ReplaceUrlLiteralsWithStrings(),
+    RemoveSpModulesInput(),
 ]
 
 

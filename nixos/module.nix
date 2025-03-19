@@ -128,10 +128,9 @@ in
       serviceConfig = {
         User = "root";
         WorkingDirectory = "/etc/nixos";
-        # sync top-level flake with sp-modules sub-flake
-        # (https://github.com/NixOS/nix/issues/9339)
         ExecStartPre = ''
-          ${nix} flake lock --override-input sp-modules path:./sp-modules
+          ${nix} flake lock /etc/nixos/sp-modules
+          ${nix} flake lock
         '';
         ExecStart = ''
           ${nixos-rebuild} switch --flake .#${config-id}
@@ -157,6 +156,7 @@ in
         WorkingDirectory = "/etc/nixos";
         # TODO get URL from systemd template parameter?
         ExecStartPre = ''
+          ${nix} flake update --flake /etc/nixos/sp-modules
           ${nix} flake update \
           --override-input selfprivacy-nixos-config git+https://git.selfprivacy.org/SelfPrivacy/selfprivacy-nixos-config.git?ref=flakes
         '';
