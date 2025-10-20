@@ -2,16 +2,18 @@
 
 import asyncio
 import subprocess
+import logging
 from typing import List
 
 from sdbus import (
     DbusInterfaceCommonAsync,
     dbus_method_async,
     dbus_property_async,
-    encode_object_path,
 )
 from selfprivacy_api.models.services import ServiceStatus
 from selfprivacy_api.utils.dbus import DbusConnection
+
+logger = logging.getLogger(__name__)
 
 
 class SystemdUnitInterface(
@@ -93,7 +95,14 @@ async def get_unit_proxy(unit: str) -> SystemdUnitInterface:
 
 
 async def listen_for_unit_state_changes(units: List[str]):
-    iterators = [(await get_unit_proxy(unit)).properties_changed.__aiter__() for unit in units]
+    iterators = []
+    for unit in units:
+        try:
+            unit_proxy = await get_unit_proxy(unit)
+            iterators.append(unit_proxy.properties_changed.__aiter__())
+        except Exception as e:
+            logging.error(f"Failed to get DBus object of systemd unit {unit} to listen active state", e)
+
     pending: dict[int, asyncio.Task] = {}
 
     for i, it in enumerate(iterators):
@@ -154,7 +163,7 @@ async def get_service_status(unit: str) -> ServiceStatus:
         active_state: str = await unit_proxy.active_state
         return ServiceStatus.from_systemd_status(active_state)
     except Exception as e:
-        print("DBUS ERROR", e)
+        logging.error(f"Failed to get active state of unit {unit}", e)
 
     return ServiceStatus.OFF
 
