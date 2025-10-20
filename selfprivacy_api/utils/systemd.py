@@ -83,16 +83,17 @@ systemd_proxy = SystemdManagerInterface.new_proxy(
 )
 
 
-def get_unit_proxy(unit: str) -> SystemdUnitInterface:
+async def get_unit_proxy(unit: str) -> SystemdUnitInterface:
+    object_path = await systemd_proxy.get_unit(unit)
     return SystemdUnitInterface.new_proxy(
         service_name="org.freedesktop.systemd1",
-        object_path=encode_object_path("/org/freedesktop/systemd1/unit", unit),
+        object_path=object_path,
         bus=DbusConnection.get_instance().bus,
     )
 
 
 async def listen_for_unit_state_changes(units: List[str]):
-    iterators = [get_unit_proxy(unit).properties_changed.__aiter__() for unit in units]
+    iterators = [(await get_unit_proxy(unit)).properties_changed.__aiter__() for unit in units]
     pending: dict[int, asyncio.Task] = {}
 
     for i, it in enumerate(iterators):
@@ -117,7 +118,7 @@ async def listen_for_unit_state_changes(units: List[str]):
 
 
 async def wait_for_unit_state(unit: str, states: List[ServiceStatus]):
-    unit_proxy = get_unit_proxy(unit)
+    unit_proxy = await get_unit_proxy(unit)
 
     current_state = ServiceStatus.from_systemd_status(await unit_proxy.active_state)
 
@@ -149,7 +150,7 @@ async def get_service_status(unit: str) -> ServiceStatus:
     Get ActiveState from the output.
     """
     try:
-        unit_proxy = get_unit_proxy(unit)
+        unit_proxy = await get_unit_proxy(unit)
         active_state: str = await unit_proxy.active_state
         return ServiceStatus.from_systemd_status(active_state)
     except Exception as e:
