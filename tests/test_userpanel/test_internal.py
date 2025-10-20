@@ -27,7 +27,6 @@ def get_domain_mock(mocker):
 @pytest.fixture
 def get_all_email_passwords_metadata_mock(mocker):
     mock = mocker.patch(
-        # "selfprivacy_api.utils.self_service_portal_utils.ACTIVE_EMAIL_PASSWORD_PROVIDER.get_all_email_passwords_metadata",
         "selfprivacy_api.repositories.email_password.email_password_redis_repository.EmailPasswordManager.get_all_email_passwords_metadata",
         autospec=True,
         return_value=[
@@ -41,66 +40,73 @@ def get_all_email_passwords_metadata_mock(mocker):
     return mock
 
 
-def test_check_email_password(get_domain_mock, get_all_email_passwords_metadata_mock):
+@pytest.mark.asyncio
+async def test_check_email_password(
+    get_domain_mock, get_all_email_passwords_metadata_mock
+):
     input_data = EmailPasswordCheckInput(username="tester", password="iloveyou")
 
-    reply = asyncio.run(
-        check_email_password(request=Request({"type": "http"}), input_data=input_data)
+    reply = await check_email_password(
+        request=Request({"type": "http"}), input_data=input_data
     )
 
     assert isinstance(reply, JSONResponse)
     assert json.loads(reply.body.decode()) == {"isValid": False}
 
 
-def test_check_email_password_with_at_in_username(
+@pytest.mark.asyncio
+async def test_check_email_password_with_at_in_username(
     get_domain_mock, get_all_email_passwords_metadata_mock
 ):
     input_data = EmailPasswordCheckInput(
         username="tester@test.domain", password="iloveyou"
     )
 
-    reply = asyncio.run(
-        check_email_password(request=Request({"type": "http"}), input_data=input_data)
+    reply = await check_email_password(
+        request=Request({"type": "http"}), input_data=input_data
     )
 
     assert isinstance(reply, JSONResponse)
     assert json.loads(reply.body.decode()) == {"isValid": True}
 
 
-def test_check_email_password_with_at_in_username_wrong_domain(
+@pytest.mark.asyncio
+async def test_check_email_password_with_at_in_username_wrong_domain(
     get_domain_mock, get_all_email_passwords_metadata_mock
 ):
     input_data = EmailPasswordCheckInput(
         username="tester@wrong.domain", password="iloveyou"
     )
 
-    reply = asyncio.run(
-        check_email_password(request=Request({"type": "http"}), input_data=input_data)
+    reply = await check_email_password(
+        request=Request({"type": "http"}), input_data=input_data
     )
 
     assert isinstance(reply, JSONResponse)
     assert json.loads(reply.body.decode()) == {"isValid": False}
 
 
-def test_check_email_password_without_username(
+@pytest.mark.asyncio
+async def test_check_email_password_without_username(
     get_domain_mock, get_all_email_passwords_metadata_mock
 ):
     input_data = EmailPasswordCheckInput(username="", password="iloveyou")
-    reply = asyncio.run(
-        check_email_password(request=Request({"type": "http"}), input_data=input_data)
+    reply = await check_email_password(
+        request=Request({"type": "http"}), input_data=input_data
     )
 
     assert isinstance(reply, JSONResponse)
     assert json.loads(reply.body.decode()) == {"isValid": False}
 
 
-def test_check_email_password_without_password(
+@pytest.mark.asyncio
+async def test_check_email_password_without_password(
     get_domain_mock, get_all_email_passwords_metadata_mock
 ):
     input_data = EmailPasswordCheckInput(username="tester", password="")
 
-    reply = asyncio.run(
-        check_email_password(request=Request({"type": "http"}), input_data=input_data)
+    reply = await check_email_password(
+        request=Request({"type": "http"}), input_data=input_data
     )
 
     assert isinstance(reply, JSONResponse)

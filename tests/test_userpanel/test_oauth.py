@@ -31,3 +31,7 @@ def test_get_oauth(get_domain_mock, load_oauth_client_secret_mock):
     oauth = get_oauth()
 
     assert isinstance(oauth, OAuth)
+    assert "kanidm" in oauth._clients
+
+    client = oauth._clients["kanidm"]
+    assert client.client_secret == TEST_CLIENT_SECRET

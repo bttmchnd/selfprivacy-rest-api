@@ -45,15 +45,15 @@ def test_create_and_validate_session():
 def test_validate_expired_session(monkeypatch):
     session, session_id, token = _create_test_session()
 
-    datatime_now_plus2h = datetime.now(timezone.utc) + timedelta(hours=2)
+    datetime_now_plus2h = datetime.now(timezone.utc) + timedelta(hours=2)
 
     class PatchedDateTime(datetime):
         @classmethod
         def now(cls, tz=None):
             return (
-                datatime_now_plus2h
+                datetime_now_plus2h
                 if tz is None
-                else datatime_now_plus2h.astimezone(tz)
+                else datetime_now_plus2h.astimezone(tz)
             )
 
     monkeypatch.setattr(
