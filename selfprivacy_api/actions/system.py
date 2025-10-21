@@ -143,7 +143,7 @@ def upgrade_system() -> Job:
 
 async def reboot_system() -> None:
     """Reboot the system"""
-    await systemd_proxy.reboot()
+    await systemd_proxy().reboot()
 
 
 def get_system_version() -> str:

@@ -11,6 +11,7 @@ from sdbus import (
     dbus_property_async,
 )
 from selfprivacy_api.models.services import ServiceStatus
+from selfprivacy_api.utils import lazy_var
 from selfprivacy_api.utils.dbus import DbusConnection
 
 logger = logging.getLogger(__name__)
@@ -78,15 +79,17 @@ class SystemdManagerInterface(
         raise NotImplementedError
 
 
-systemd_proxy = SystemdManagerInterface.new_proxy(
-    service_name="org.freedesktop.systemd1",
-    object_path="/org/freedesktop/systemd1",
-    bus=DbusConnection.get_instance().bus,
+systemd_proxy = lazy_var(
+    lambda: SystemdManagerInterface.new_proxy(
+        service_name="org.freedesktop.systemd1",
+        object_path="/org/freedesktop/systemd1",
+        bus=DbusConnection.get_instance().bus,
+    )
 )
 
 
 async def get_unit_proxy(unit: str) -> SystemdUnitInterface:
-    object_path = await systemd_proxy.get_unit(unit)
+    object_path = await systemd_proxy().get_unit(unit)
     return SystemdUnitInterface.new_proxy(
         service_name="org.freedesktop.systemd1",
         object_path=object_path,
@@ -143,15 +146,15 @@ async def wait_for_unit_state(unit: str, states: List[ServiceStatus]):
 
 
 async def start_unit(unit: str):
-    await systemd_proxy.start_unit(unit, "replace")
+    await systemd_proxy().start_unit(unit, "replace")
 
 
 async def stop_unit(unit: str):
-    await systemd_proxy.stop_unit(unit, "replace")
+    await systemd_proxy().stop_unit(unit, "replace")
 
 
 async def restart_unit(unit: str):
-    await systemd_proxy.restart_unit(unit, "replace")
+    await systemd_proxy().restart_unit(unit, "replace")
 
 
 async def get_service_status(unit: str) -> ServiceStatus:
