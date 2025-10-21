@@ -101,7 +101,9 @@ async def listen_for_unit_state_changes(units: List[str]):
             unit_proxy = await get_unit_proxy(unit)
             iterators.append(unit_proxy.properties_changed.__aiter__())
         except Exception:
-            logging.exception(f"Failed to get DBus object of systemd unit {unit} to listen active state")
+            logging.exception(
+                f"Failed to get DBus object of systemd unit {unit} to listen active state"
+            )
 
     pending: dict[int, asyncio.Task] = {}
 
