@@ -350,7 +350,7 @@ class TemplatedService(Service):
         """
         storage_used = 0
         for folder in self.get_folders():
-            storage_used += get_storage_usage(folder)
+            storage_used += await get_storage_usage(folder)
         return storage_used
 
     def has_folders(self) -> int:

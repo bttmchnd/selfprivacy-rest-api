@@ -293,7 +293,7 @@ class Service(ABC):
         """
         storage_used = 0
         for folder in cls.get_folders():
-            storage_used += get_storage_usage(folder)
+            storage_used += await get_storage_usage(folder)
         return storage_used
 
     @classmethod

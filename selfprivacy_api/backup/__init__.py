@@ -487,7 +487,7 @@ class Backups:
             )
             async with StoppedService(service):
                 if not service.is_always_active():
-                    Backups.assert_dead(service)
+                    await Backups.assert_dead(service)
                 service.pre_restore(job=job)
                 if strategy == RestoreStrategy.INPLACE:
                     Backups._inplace_restore(service, snapshot, job)
@@ -811,11 +811,11 @@ class Backups:
 
     @staticmethod
     @tracer.start_as_current_span("assert_dead")
-    def assert_dead(service: Service):
+    async def assert_dead(service: Service):
         """
         Checks if a service is dead and can be safely restored from a snapshot.
         """
-        if service.get_status() not in [
+        if await service.get_status() not in [
             ServiceStatus.INACTIVE,
             ServiceStatus.FAILED,
         ]:
