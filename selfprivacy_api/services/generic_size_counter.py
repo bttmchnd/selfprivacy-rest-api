@@ -6,6 +6,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 def get_storage_usage_blocking(path: str) -> int:
     """
     Calculate the real storage usage of path and all subdirectories.
@@ -24,9 +25,8 @@ def get_storage_usage_blocking(path: str) -> int:
             logging.error(error)
     return storage_usage
 
+
 async def get_storage_usage(path: str) -> int:
     return await asyncio.get_running_loop().run_in_executor(
-        None,
-        get_storage_usage_blocking,
-        path
+        None, get_storage_usage_blocking, path
     )
