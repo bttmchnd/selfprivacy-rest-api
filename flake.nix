@@ -111,35 +111,37 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
-        pkgs.mkShellNoCC {
-          name = "SP API dev shell";
-          packages = with pkgs; [
-            nixpkgs-fmt
-            rclone
-            valkey
-            restic
-            bandit
-            self.packages.${system}.pytest-vm
-            # FIXME consider loading this explicitly only after ArchLinux issue is solved
-            self.checks.${system}.default.driverInteractive
-            # the target API application python environment
-            (mkPythonEnv system)
-          ];
-          shellHook = ''
-            # envs set with export and as attributes are treated differently.
-            # for example. printenv <Name> will not fetch the value of an attribute.
-            export TEST_MODE="true"
+        {
+          default = pkgs.mkShellNoCC {
+            name = "SP API dev shell";
+            packages = with pkgs; [
+              nixpkgs-fmt
+              rclone
+              valkey
+              restic
+              bandit
+              self.packages.${system}.pytest-vm
+              # FIXME consider loading this explicitly only after ArchLinux issue is solved
+              self.checks.${system}.default.driverInteractive
+              # the target API application python environment
+              (mkPythonEnv system)
+            ];
+            shellHook = ''
+              # envs set with export and as attributes are treated differently.
+              # for example. printenv <Name> will not fetch the value of an attribute.
+              export TEST_MODE="true"
 
-            # more tips for bash-completion to work on non-NixOS:
-            # https://discourse.nixos.org/t/whats-the-nix-way-of-bash-completion-for-packages/20209/16?u=alexoundos
-            # Load installed profiles
-            for file in "/etc/profile.d/"*.sh; do
-              # If that folder doesn't exist, bash loves to return the whole glob
-              [[ -f "$file" ]] && source "$file"
-            done
+              # more tips for bash-completion to work on non-NixOS:
+              # https://discourse.nixos.org/t/whats-the-nix-way-of-bash-completion-for-packages/20209/16?u=alexoundos
+              # Load installed profiles
+              for file in "/etc/profile.d/"*.sh; do
+                # If that folder doesn't exist, bash loves to return the whole glob
+                [[ -f "$file" ]] && source "$file"
+              done
 
-            printf "%s" "${shellMOTD}"
-          '';
+              printf "%s" "${shellMOTD}"
+            '';
+          };
         }
       );
 
