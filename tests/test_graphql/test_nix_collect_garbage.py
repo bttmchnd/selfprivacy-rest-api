@@ -18,6 +18,38 @@ from selfprivacy_api.jobs.nix_collect_garbage import (
     ShellException,
 )
 
+import httpx
+from httpx import ASGITransport
+from selfprivacy_api.app import app
+from tests.conftest import DEVICE_WE_AUTH_TESTS_WITH
+
+
+@pytest.fixture
+async def authorized_async_client(redis_repo_with_tokens):
+    """
+    Async test client with Authorization header set like `authorized_client`.
+    """
+    transport = ASGITransport(app=app)
+    headers = {"Authorization": "Bearer " + DEVICE_WE_AUTH_TESTS_WITH["token"]}
+    async with httpx.AsyncClient(
+        transport=transport, base_url="http://test", headers=headers
+    ) as client:
+        yield client
+
+
+@pytest.fixture
+async def async_client(redis_repo_with_tokens):
+    """
+    Async client without Authorization header.
+    """
+    transport = ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client
+
+
+# ---------------------------------------------------------------------------------------
+
+
 OUTPUT_PRINT_DEAD = """
 finding garbage collector roots...
 determining live/dead paths...
@@ -27,7 +59,6 @@ determining live/dead paths...
 /nix/store/04dn9slfqwhqisn1j3jv531lms9w5wlj-python3.10-hypothesis-6.50.1.drv
 /nix/store/04hhx2z1iyi3b48hxykiw1g03lp46jk7-python-remove-bin-bytecode-hook
 """
-
 
 OUTPUT_COLLECT_GARBAGE = """
 removing old generations of profile /nix/var/nix/profiles/per-user/def/channels
@@ -58,7 +89,10 @@ note: currently hard linking saves 0.00 MiB
 
 
 def test_parse_line():
-    txt = "note: currently hard linking saves -0.00 MiB 190 store paths deleted, 425.51 MiB freed"
+    txt = (
+        "note: currently hard linking saves -0.00 MiB "
+        "190 store paths deleted, 425.51 MiB freed"
+    )
 
     job = Jobs.add(
         name="name",
@@ -94,32 +128,33 @@ def test_get_dead_packages_zero():
 
 RUN_NIX_COLLECT_GARBAGE_MUTATION = """
 mutation CollectGarbage {
-    system {
-        nixCollectGarbage {
-            success
-            message
-            code
-            job {
-                uid,
-                typeId,
-                name,
-                description,
-                status,
-                statusText,
-                progress,
-                createdAt,
-                updatedAt,
-                finishedAt,
-                error,
-                result,
-            }
-        }
+  system {
+    nixCollectGarbage {
+      success
+      message
+      code
+      job {
+        uid,
+        typeId,
+        name,
+        description,
+        status,
+        statusText,
+        progress,
+        createdAt,
+        updatedAt,
+        finishedAt,
+        error,
+        result,
+      }
     }
+  }
 }
 """
 
 
-def test_graphql_nix_collect_garbage(authorized_client, fp):
+@pytest.mark.anyio
+async def test_graphql_nix_collect_garbage(authorized_async_client, fp):
     assert huey.immediate is True
 
     fp.register(
@@ -135,7 +170,7 @@ def test_graphql_nix_collect_garbage(authorized_client, fp):
     fp.register(["nix-store", "--gc", "--print-dead"], stdout=OUTPUT_PRINT_DEAD)
     fp.register(["nix-store", "--gc"], stdout=OUTPUT_COLLECT_GARBAGE)
 
-    response = authorized_client.post(
+    response = await authorized_async_client.post(
         "/graphql",
         json={
             "query": RUN_NIX_COLLECT_GARBAGE_MUTATION,
@@ -164,7 +199,10 @@ def test_graphql_nix_collect_garbage(authorized_client, fp):
     assert fp.call_count(["nix-store", "--gc"]) == 1
 
 
-def test_graphql_nix_collect_garbage_return_zero_trash(authorized_client, fp):
+@pytest.mark.anyio
+async def test_graphql_nix_collect_garbage_return_zero_trash(
+    authorized_async_client, fp
+):
     assert huey.immediate is True
 
     fp.register(
@@ -180,7 +218,7 @@ def test_graphql_nix_collect_garbage_return_zero_trash(authorized_client, fp):
     fp.register(["nix-store", "--gc", "--print-dead"], stdout=OUTPUT_PRINT_DEAD)
     fp.register(["nix-store", "--gc"], stdout=OUTPUT_COLLECT_GARBAGE_ZERO_TRASH)
 
-    response = authorized_client.post(
+    response = await authorized_async_client.post(
         "/graphql",
         json={
             "query": RUN_NIX_COLLECT_GARBAGE_MUTATION,
@@ -209,7 +247,8 @@ def test_graphql_nix_collect_garbage_return_zero_trash(authorized_client, fp):
     assert fp.call_count(["nix-store", "--gc"]) == 1
 
 
-def test_graphql_nix_collect_garbage_not_authorized_client(client, fp):
+@pytest.mark.anyio
+async def test_graphql_nix_collect_garbage_not_authorized_client(async_client, fp):
     assert huey.immediate is True
 
     fp.register(
@@ -225,7 +264,7 @@ def test_graphql_nix_collect_garbage_not_authorized_client(client, fp):
     fp.register(["nix-store", "--gc", "--print-dead"], stdout=OUTPUT_PRINT_DEAD)
     fp.register(["nix-store", "--gc"], stdout=OUTPUT_COLLECT_GARBAGE)
 
-    response = client.post(
+    response = await async_client.post(
         "/graphql",
         json={
             "query": RUN_NIX_COLLECT_GARBAGE_MUTATION,
