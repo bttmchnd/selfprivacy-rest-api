@@ -5,8 +5,14 @@ status accordingly.
 """
 
 import asyncio
+<<<<<<< HEAD
 from systemd import journal
 from selfprivacy_api.utils.huey import huey, huey_async_helper
+=======
+import pytest
+
+from selfprivacy_api.utils.huey import huey
+>>>>>>> acdb3c3 (tests: async)
 from selfprivacy_api.jobs import JobStatus, Jobs, Job
 from selfprivacy_api.utils.systemd import (
     start_unit,
@@ -52,6 +58,10 @@ async def report_active_rebuild_log(job: Job, unit_name: str):
         j.close()
 
 
+<<<<<<< HEAD
+=======
+@pytest.mark.asyncio
+>>>>>>> acdb3c3 (tests: async)
 async def rebuild_system(job: Job, upgrade: bool = False):
     """
     Broken out to allow calling it synchronously.
@@ -69,9 +79,16 @@ async def rebuild_system(job: Job, upgrade: bool = False):
         )
         # Wait for the systemd unit to start
         try:
+<<<<<<< HEAD
             async with asyncio.timeout(START_TIMEOUT):
                 await wait_for_unit_state(unit_name, [ServiceStatus.ACTIVE])
         except asyncio.TimeoutError:
+=======
+            await wait_for_unit_state(
+                unit=unit_name, states=[ServiceStatus.ACTIVE, ServiceStatus.ACTIVATING]
+            )
+        except TimeoutError:
+>>>>>>> acdb3c3 (tests: async)
             log_lines = get_last_log_lines(unit_name, 10)
             Jobs.update(
                 job=job,

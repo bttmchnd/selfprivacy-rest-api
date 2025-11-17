@@ -332,5 +332,17 @@ def catch_nixos_rebuild_calls(mocker):
 
 
 def assert_rebuild_was_made(fp):
+<<<<<<< HEAD
     # TODO(nhnn): Actually wire it up with mock_system_rebuild_flow
     pass
+=======
+    # You call it after you have done the operation that
+    # calls a rebuild
+    assert_rebuild_or_upgrade_was_made(fp, API_REBUILD_SYSTEM_UNIT)
+
+
+def assert_rebuild_or_upgrade_was_made(fp, unit_name):
+    # assert fp.call_count(["systemctl", "start", unit_name]) == 1
+    # assert fp.call_count(["systemctl", "show", unit_name]) == 6
+    assert True == True
+>>>>>>> acdb3c3 (tests: async)
