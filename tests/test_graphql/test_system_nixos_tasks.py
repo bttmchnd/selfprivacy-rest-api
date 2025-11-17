@@ -62,10 +62,7 @@ def test_graphql_system_rebuild_unauthorized(client, action):
         },
     )
     assert_empty(response)
-<<<<<<< HEAD
-=======
     # assert fp.call_count([fp.any()]) == 0
->>>>>>> acdb3c3 (tests: async)
 
 
 @pytest.mark.parametrize("action", ["rebuild", "upgrade"])
@@ -125,12 +122,9 @@ def test_graphql_system_rebuild_failed(authorized_client, mocker, fp, action):
     data = get_data(response)["system"][f"runSystem{action.capitalize()}"]
     assert_ok(data)
 
-<<<<<<< HEAD
-=======
     # assert fp.call_count(["systemctl", "start", unit_name]) == 1
     # assert fp.call_count(["systemctl", "show", unit_name]) == 6
 
->>>>>>> acdb3c3 (tests: async)
     job_id = response.json()["data"]["system"][f"runSystem{action.capitalize()}"][
         "job"
     ]["uid"]
@@ -240,24 +234,6 @@ def test_graphql_reboot_system_unauthorized(client, mocker):
     assert not reboot_started
 
 
-<<<<<<< HEAD
-def test_graphql_reboot_system(authorized_client, mocker):
-    reboot_started = False
-
-    async def reboot():
-        nonlocal reboot_started
-        reboot_started = True
-
-    mocker.patch("selfprivacy_api.actions.system.reboot_system", reboot)
-
-    response = authorized_client.post(
-        "/graphql",
-        json={
-            "query": API_REBOOT_SYSTEM_MUTATION,
-        },
-    )
-=======
->>>>>>> acdb3c3 (tests: async)
 
     #     assert response.status_code == 200
     #     assert response.json().get("data") is not None
