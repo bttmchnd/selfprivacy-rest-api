@@ -31,6 +31,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Print forgejo event context
+        run: |
+          echo "Event Name: ${{ forgejo.event_name }}"
+          echo "Ref Name: ${{ forgejo.ref_name }}"
+          echo "Head Ref: ${{ forgejo.head_ref }}"
+          echo "Base Ref: ${{ forgejo.base_ref }}"
+          echo "PR Number: ${{ forgejo.event.pull_request.number }}"
+          echo "Full Event: ${{ toJson(forgejo.event) }}"
+
       - name: Run tests and coverage
         run: |
           nix build -L .#checks.x86_64-linux.default
