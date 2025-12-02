@@ -166,8 +166,9 @@ jobs:
             "${{ github.api_url }}/repos/${{ github.repository }}/issues/$PR_NUMBER/comments")
           echo "[DEBUG] Existing comments JSON: $EXISTING_COMMENTS" >&2
 
-          # Look for existing comment with our identifier
-          COMMENT_ID=$(echo "$EXISTING_COMMENTS" | grep -B 20 "sonarqube-analysis-bot" | grep '"id":' | head -1 | grep -o '[0-9]*')
+
+          # Look for existing comment with our identifier using jq
+          COMMENT_ID=$(echo "$EXISTING_COMMENTS" | jq -r '.[] | select(.body | contains("sonarqube-analysis-bot")) | .id' | head -1)
           echo "[DEBUG] Existing SonarQube comment ID: $COMMENT_ID" >&2
 
           if [ -n "$COMMENT_ID" ]; then
