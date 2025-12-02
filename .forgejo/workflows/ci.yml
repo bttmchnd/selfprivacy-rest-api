@@ -86,20 +86,24 @@ jobs:
           echo "Checking quality gate for PR #${PR_NUMBER}..."
 
 
-          # Get quality gate status using jq
+          echo "[DEBUG] Fetching quality gate status..." >&2
           QG_DETAILS=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/qualitygates/project_status?projectKey=$PROJECT_KEY&pullRequest=$PR_KEY")
+          echo "[DEBUG] Quality gate JSON: $QG_DETAILS" >&2
           QG_STATUS=$(echo "$QG_DETAILS" | jq -r '.projectStatus.status // "UNKNOWN"')
-          echo "Quality Gate Status: $QG_STATUS"
+          echo "[DEBUG] Quality Gate Status: $QG_STATUS" >&2
 
-          # Get issues for the PR and count by severity using jq
-          ISSUES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/issues/search?components=$PROJECT_KEY&pullRequest=$PR_KEY&resolved=false&ps=100")
+          echo "[DEBUG] Fetching issues for PR..." >&2
+          ISSUES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/issues/search?projectKeys=$PROJECT_KEY&pullRequest=$PR_KEY&resolved=false&ps=100")
+          echo "[DEBUG] Issues JSON: $ISSUES" >&2
           BLOCKER_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "BLOCKER")] | length')
           CRITICAL_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "CRITICAL")] | length')
           MAJOR_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "MAJOR")] | length')
           MINOR_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "MINOR")] | length')
+          echo "[DEBUG] Issue counts: Blocker=$BLOCKER_COUNT, Critical=$CRITICAL_COUNT, Major=$MAJOR_COUNT, Minor=$MINOR_COUNT" >&2
 
-          # Get measures for the PR and extract metrics using jq
+          echo "[DEBUG] Fetching measures for PR..." >&2
           MEASURES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/measures/component?component=$PROJECT_KEY&pullRequest=$PR_KEY&metricKeys=new_coverage,new_duplicated_lines_density,new_lines,new_security_hotspots,new_vulnerabilities,new_bugs,new_code_smells")
+          echo "[DEBUG] Measures JSON: $MEASURES" >&2
           get_measure() {
             echo "$MEASURES" | jq -r --arg key "$1" '.component.measures[]? | select(.metric == $key) | .value // empty'
           }
@@ -110,6 +114,7 @@ jobs:
           NEW_BUGS=$(get_measure "new_bugs")
           NEW_CODE_SMELLS=$(get_measure "new_code_smells")
           NEW_HOTSPOTS=$(get_measure "new_security_hotspots")
+          echo "[DEBUG] Extracted measures: Coverage=$NEW_COVERAGE, Duplications=$NEW_DUPLICATIONS, Lines=$NEW_LINES, Vulnerabilities=$NEW_VULNERABILITIES, Bugs=$NEW_BUGS, CodeSmells=$NEW_CODE_SMELLS, Hotspots=$NEW_HOTSPOTS" >&2
 
           # Set defaults if empty
           NEW_COVERAGE=${NEW_COVERAGE:-"N/A"}
@@ -149,32 +154,38 @@ jobs:
           COMMENT="${COMMENT}- 🔵 Minor: $MINOR_COUNT\n\n"
           COMMENT="${COMMENT}[View detailed report]($SONAR_URL/dashboard?id=$PROJECT_KEY&pullRequest=$PR_KEY)"
 
-          echo "$COMMENT" > /tmp/sonar-comment.txt
+
+          printf "%s\n" "$COMMENT" > /tmp/sonar-comment.txt
+          echo "[DEBUG] PR comment message to be sent:" >&2
+          cat /tmp/sonar-comment.txt >&2
 
           # Check if a comment from this bot already exists
+          echo "[DEBUG] Fetching existing PR comments from Forgejo..." >&2
           EXISTING_COMMENTS=$(curl -s \
             -H "Authorization: token ${{ secrets.FORGEJO_TOKEN }}" \
             "${{ github.api_url }}/repos/${{ github.repository }}/issues/$PR_NUMBER/comments")
+          echo "[DEBUG] Existing comments JSON: $EXISTING_COMMENTS" >&2
 
           # Look for existing comment with our identifier
           COMMENT_ID=$(echo "$EXISTING_COMMENTS" | grep -B 20 "sonarqube-analysis-bot" | grep '"id":' | head -1 | grep -o '[0-9]*')
+          echo "[DEBUG] Existing SonarQube comment ID: $COMMENT_ID" >&2
 
           if [ -n "$COMMENT_ID" ]; then
-            echo "Updating existing comment (ID: $COMMENT_ID)..."
-            # Update existing comment
-            curl -X PATCH \
+            echo "[DEBUG] Updating existing comment (ID: $COMMENT_ID)..." >&2
+            RESPONSE=$(curl -s -w "\n[DEBUG] Forgejo PATCH HTTP status: %{http_code}\n" -X PATCH \
               -H "Authorization: token ${{ secrets.FORGEJO_TOKEN }}" \
               -H "Content-Type: application/json" \
               -d "{\"body\":\"$(cat /tmp/sonar-comment.txt)\"}" \
-              "${{ github.api_url }}/repos/${{ github.repository }}/issues/comments/$COMMENT_ID"
+              "${{ github.api_url }}/repos/${{ github.repository }}/issues/comments/$COMMENT_ID")
+            echo "$RESPONSE" >&2
           else
-            echo "Creating new comment..."
-            # Create new comment
-            curl -X POST \
+            echo "[DEBUG] Creating new comment..." >&2
+            RESPONSE=$(curl -s -w "\n[DEBUG] Forgejo POST HTTP status: %{http_code}\n" -X POST \
               -H "Authorization: token ${{ secrets.FORGEJO_TOKEN }}" \
               -H "Content-Type: application/json" \
               -d "{\"body\":\"$(cat /tmp/sonar-comment.txt)\"}" \
-              "${{ github.api_url }}/repos/${{ github.repository }}/issues/$PR_NUMBER/comments"
+              "${{ github.api_url }}/repos/${{ github.repository }}/issues/$PR_NUMBER/comments")
+            echo "$RESPONSE" >&2
           fi
 
           # Fail the job if quality gate failed
