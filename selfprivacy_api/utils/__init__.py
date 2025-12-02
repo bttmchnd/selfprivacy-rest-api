@@ -233,9 +233,9 @@ def get_dkim_key(domain: str, parse: bool = True) -> Optional[str]:
 
 
 def hash_password(password):
-    int = ["mkpasswd", "-m", "sha-512", password]
+    hashing_command = ["mkpasswd", "-m", "sha-512", password]
     password_hash_process_descriptor = subprocess.Popen(
-        int,
+        hashing_command,
         shell=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
