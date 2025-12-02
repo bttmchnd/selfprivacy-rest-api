@@ -85,39 +85,31 @@ jobs:
 
           echo "Checking quality gate for PR #${PR_NUMBER}..."
 
-          # Get quality gate status
-          QG_STATUS=$(curl -s -u "$SONAR_TOKEN:" \
-            "$SONAR_URL/api/qualitygates/project_status?projectKey=$PROJECT_KEY&pullRequest=$PR_KEY" \
-            | grep -o '"status":"[^"]*"' | cut -d'"' -f4)
 
+          # Get quality gate status using jq
+          QG_DETAILS=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/qualitygates/project_status?projectKey=$PROJECT_KEY&pullRequest=$PR_KEY")
+          QG_STATUS=$(echo "$QG_DETAILS" | jq -r '.projectStatus.status // "UNKNOWN"')
           echo "Quality Gate Status: $QG_STATUS"
 
-          # Get quality gate details with metrics
-          QG_DETAILS=$(curl -s -u "$SONAR_TOKEN:" \
-            "$SONAR_URL/api/qualitygates/project_status?projectKey=$PROJECT_KEY&pullRequest=$PR_KEY")
+          # Get issues for the PR and count by severity using jq
+          ISSUES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/issues/search?components=$PROJECT_KEY&pullRequest=$PR_KEY&resolved=false&ps=100")
+          BLOCKER_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "BLOCKER")] | length')
+          CRITICAL_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "CRITICAL")] | length')
+          MAJOR_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "MAJOR")] | length')
+          MINOR_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "MINOR")] | length')
 
-          # Get issues for the PR
-          ISSUES=$(curl -s -u "$SONAR_TOKEN:" \
-            "$SONAR_URL/api/issues/search?projectKeys=$PROJECT_KEY&pullRequest=$PR_KEY&resolved=false&ps=100")
-
-          # Count issues by severity
-          BLOCKER_COUNT=$(echo "$ISSUES" | grep -o '"severity":"BLOCKER"' | wc -l)
-          CRITICAL_COUNT=$(echo "$ISSUES" | grep -o '"severity":"CRITICAL"' | wc -l)
-          MAJOR_COUNT=$(echo "$ISSUES" | grep -o '"severity":"MAJOR"' | wc -l)
-          MINOR_COUNT=$(echo "$ISSUES" | grep -o '"severity":"MINOR"' | wc -l)
-
-          # Get measures for the PR
-          MEASURES=$(curl -s -u "$SONAR_TOKEN:" \
-            "$SONAR_URL/api/measures/component?component=$PROJECT_KEY&pullRequest=$PR_KEY&metricKeys=new_coverage,new_duplicated_lines_density,new_lines,new_security_hotspots,new_vulnerabilities,new_bugs,new_code_smells")
-
-          # Extract metrics (with fallback to N/A if not found)
-          NEW_COVERAGE=$(echo "$MEASURES" | grep -o '"metric":"new_coverage","value":"[^"]*"' | grep -o '[0-9.]*' | head -1)
-          NEW_DUPLICATIONS=$(echo "$MEASURES" | grep -o '"metric":"new_duplicated_lines_density","value":"[^"]*"' | grep -o '[0-9.]*' | head -1)
-          NEW_LINES=$(echo "$MEASURES" | grep -o '"metric":"new_lines","value":"[^"]*"' | grep -o '[0-9]*' | head -1)
-          NEW_VULNERABILITIES=$(echo "$MEASURES" | grep -o '"metric":"new_vulnerabilities","value":"[^"]*"' | grep -o '[0-9]*' | head -1)
-          NEW_BUGS=$(echo "$MEASURES" | grep -o '"metric":"new_bugs","value":"[^"]*"' | grep -o '[0-9]*' | head -1)
-          NEW_CODE_SMELLS=$(echo "$MEASURES" | grep -o '"metric":"new_code_smells","value":"[^"]*"' | grep -o '[0-9]*' | head -1)
-          NEW_HOTSPOTS=$(echo "$MEASURES" | grep -o '"metric":"new_security_hotspots","value":"[^"]*"' | grep -o '[0-9]*' | head -1)
+          # Get measures for the PR and extract metrics using jq
+          MEASURES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/measures/component?component=$PROJECT_KEY&pullRequest=$PR_KEY&metricKeys=new_coverage,new_duplicated_lines_density,new_lines,new_security_hotspots,new_vulnerabilities,new_bugs,new_code_smells")
+          get_measure() {
+            echo "$MEASURES" | jq -r --arg key "$1" '.component.measures[]? | select(.metric == $key) | .value // empty'
+          }
+          NEW_COVERAGE=$(get_measure "new_coverage")
+          NEW_DUPLICATIONS=$(get_measure "new_duplicated_lines_density")
+          NEW_LINES=$(get_measure "new_lines")
+          NEW_VULNERABILITIES=$(get_measure "new_vulnerabilities")
+          NEW_BUGS=$(get_measure "new_bugs")
+          NEW_CODE_SMELLS=$(get_measure "new_code_smells")
+          NEW_HOTSPOTS=$(get_measure "new_security_hotspots")
 
           # Set defaults if empty
           NEW_COVERAGE=${NEW_COVERAGE:-"N/A"}
@@ -129,7 +121,7 @@ jobs:
           NEW_HOTSPOTS=${NEW_HOTSPOTS:-"0"}
 
           # Create comment body with a unique identifier
-          COMMENT="<!-- sonarqube-analysis-bot -->\n"
+          COMMENT='<!-- sonarqube-analysis-bot -->\n'
           COMMENT="${COMMENT}## SonarQube Analysis Results\n\n"
           COMMENT="${COMMENT}**Quality Gate:** "
 
@@ -157,7 +149,7 @@ jobs:
           COMMENT="${COMMENT}- 🔵 Minor: $MINOR_COUNT\n\n"
           COMMENT="${COMMENT}[View detailed report]($SONAR_URL/dashboard?id=$PROJECT_KEY&pullRequest=$PR_KEY)"
 
-          printf "$COMMENT" > /tmp/sonar-comment.txt
+          echo "$COMMENT" > /tmp/sonar-comment.txt
 
           # Check if a comment from this bot already exists
           EXISTING_COMMENTS=$(curl -s \
