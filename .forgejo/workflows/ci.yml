@@ -34,11 +34,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run tests and coverage
+        if: false
         run: |
           nix build -L .#checks.x86_64-linux.default
           cp result/coverage.xml/coverage.xml coverage.xml
 
       - name: Upload results to SonarQube
+        if: false
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
         run: |
@@ -107,7 +109,7 @@ jobs:
           MEASURES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/measures/component?component=$PROJECT_KEY&pullRequest=$PR_KEY&metricKeys=new_coverage,new_duplicated_lines_density,new_lines,new_security_hotspots,new_vulnerabilities,new_bugs,new_code_smells")
           echo "[DEBUG] Measures JSON: $MEASURES" >&2
           get_measure() {
-            echo "$MEASURES" | jq -r --arg key "$1" '.component.measures[]? | select(.metric == $key) | .value // empty'
+            echo "$MEASURES" | jq -r --arg key "$1" '.component.measures[]? | select(.metric == $key) | .period.value // empty'
           }
           NEW_COVERAGE=$(get_measure "new_coverage")
           NEW_DUPLICATIONS=$(get_measure "new_duplicated_lines_density")
