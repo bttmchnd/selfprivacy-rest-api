@@ -46,7 +46,7 @@ jobs:
           SONAR_PARAMS="$SONAR_PARAMS -Dsonar.host.url=https://analyzer.selfprivacy.org"
           SONAR_PARAMS="$SONAR_PARAMS -Dsonar.token=$SONAR_TOKEN"
           SONAR_PARAMS="$SONAR_PARAMS -Dsonar.python.coverage.reportPaths=coverage.xml"
-          SONAR_PARAMS="$SONAR_PARAMS -Dsonar.python.version=3.12, 3.13"
+          SONAR_PARAMS="$SONAR_PARAMS -Dsonar.python.version='3.12, 3.13'"
 
           # Check if this is a pull request
           if [ -n "${{ github.event.pull_request.number }}" ]; then
