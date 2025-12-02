@@ -2,6 +2,10 @@ name: CI
 
 on:
   push:
+    branches:
+      - master
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 jobs:
@@ -35,11 +39,27 @@ jobs:
       - name: Upload results to SonarQube
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
-        run: >-
-          nix develop -L .#ci-sonar --command sonar-scanner
-          -Dsonar.projectKey=SelfPrivacy-REST-API
-          -Dsonar.sources=.
-          -Dsonar.host.url=https://analyzer.selfprivacy.org
-          -Dsonar.token="$SONAR_TOKEN"
-          -Dsonar.python.coverage.reportPaths=coverage.xml
-          -Dsonar.python.version="3.12, 3.13"
+        run: |
+          # Base SonarQube parameters
+          SONAR_PARAMS="-Dsonar.projectKey=SelfPrivacy-REST-API"
+          SONAR_PARAMS="$SONAR_PARAMS -Dsonar.sources=."
+          SONAR_PARAMS="$SONAR_PARAMS -Dsonar.host.url=https://analyzer.selfprivacy.org"
+          SONAR_PARAMS="$SONAR_PARAMS -Dsonar.token=$SONAR_TOKEN"
+          SONAR_PARAMS="$SONAR_PARAMS -Dsonar.python.coverage.reportPaths=coverage.xml"
+          SONAR_PARAMS="$SONAR_PARAMS -Dsonar.python.version=3.12, 3.13"
+
+          # Check if this is a pull request
+          if [ -n "${{ forgejo.event.pull_request.number }}" ]; then
+            echo "Detected PR #${{ forgejo.event.pull_request.number }}"
+            SONAR_PARAMS="$SONAR_PARAMS -Dsonar.pullrequest.key=${{ forgejo.event.pull_request.number }}"
+            SONAR_PARAMS="$SONAR_PARAMS -Dsonar.pullrequest.branch=${{ forgejo.head_ref }}"
+            SONAR_PARAMS="$SONAR_PARAMS -Dsonar.pullrequest.base=${{ forgejo.base_ref }}"
+          elif [ "${{ forgejo.ref_name }}" != "master" ] && [ "${{ forgejo.ref_name }}" != "main" ]; then
+            echo "Detected branch: ${{ forgejo.ref_name }}"
+            SONAR_PARAMS="$SONAR_PARAMS -Dsonar.branch.name=${{ forgejo.ref_name }}"
+          else
+            echo "Analyzing main branch"
+          fi
+
+          # Run SonarQube scanner
+          nix develop -L .#ci-sonar --command sonar-scanner $SONAR_PARAMS
