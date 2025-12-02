@@ -33,12 +33,9 @@ jobs:
 
       - name: Print forgejo event context
         run: |
-          echo "Event Name: ${{ forgejo.event_name }}"
-          echo "Ref Name: ${{ forgejo.ref_name }}"
-          echo "Head Ref: ${{ forgejo.head_ref }}"
-          echo "Base Ref: ${{ forgejo.base_ref }}"
-          echo "PR Number: ${{ forgejo.event.pull_request.number }}"
-          echo "Full Event: ${{ toJson(forgejo.event) }}"
+          cat <<'EOF'
+          ${{ toJSON(forgejo) }}
+          EOF
 
       - name: Run tests and coverage
         run: |
