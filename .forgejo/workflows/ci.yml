@@ -13,8 +13,10 @@ jobs:
     runs-on:
       - x64
     steps:
-      - name: Checkout repository
+      - name: Checkout repository (full clone)
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Run Bandit checks
         run: nix develop -L .#ci-bandit --command bandit -ll -r selfprivacy_api
@@ -93,7 +95,7 @@ jobs:
           echo "[DEBUG] Quality Gate Status: $QG_STATUS" >&2
 
           echo "[DEBUG] Fetching issues for PR..." >&2
-          ISSUES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/issues/search?projectKeys=$PROJECT_KEY&pullRequest=$PR_KEY&resolved=false&ps=100")
+          ISSUES=$(curl -s -u "$SONAR_TOKEN:" "$SONAR_URL/api/issues/search?components=$PROJECT_KEY&pullRequest=$PR_KEY&resolved=false&ps=100")
           echo "[DEBUG] Issues JSON: $ISSUES" >&2
           BLOCKER_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "BLOCKER")] | length')
           CRITICAL_COUNT=$(echo "$ISSUES" | jq '[.issues[] | select(.severity == "CRITICAL")] | length')
