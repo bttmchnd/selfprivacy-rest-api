@@ -33,9 +33,7 @@ class RecoveryKeyNotFound(AbstractException):
     @staticmethod
     def get_error_message(locale: str = DEFAULT_LOCALE) -> str:
         return t.translate(
-            text=_(
-                "Recovery key is not found or no longer valid."
-            ),
+            text=_("Recovery key is not found or no longer valid."),
             locale=locale,
         )
 
