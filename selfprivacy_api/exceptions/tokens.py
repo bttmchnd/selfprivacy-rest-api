@@ -19,13 +19,9 @@ class TokenNotFound(AbstractException):
     @staticmethod
     def get_error_message(locale: str = DEFAULT_LOCALE) -> str:
         return t.translate(
-            text=_("Access token was not found.\n%(REPORT_IT_TO_SUPPORT_CHATS)s"),
+            text=_("Access token was not found."),
             locale=locale,
-        ) % {
-            "REPORT_IT_TO_SUPPORT_CHATS": t.translate(
-                text=REPORT_IT_TO_SUPPORT_CHATS, locale=locale
-            ),
-        }
+        )
 
 
 class RecoveryKeyNotFound(AbstractException):
@@ -38,15 +34,10 @@ class RecoveryKeyNotFound(AbstractException):
     def get_error_message(locale: str = DEFAULT_LOCALE) -> str:
         return t.translate(
             text=_(
-                "Recovery key is not found or no longer valid.\n"
-                "%(REPORT_IT_TO_SUPPORT_CHATS)s"
+                "Recovery key is not found or no longer valid."
             ),
             locale=locale,
-        ) % {
-            "REPORT_IT_TO_SUPPORT_CHATS": t.translate(
-                text=REPORT_IT_TO_SUPPORT_CHATS, locale=locale
-            ),
-        }
+        )
 
 
 class InvalidMnemonic(AbstractException):
@@ -55,13 +46,9 @@ class InvalidMnemonic(AbstractException):
 
     def get_error_message(self, locale: str = DEFAULT_LOCALE) -> str:
         return t.translate(
-            text=_("Invalid recovery key. %(REPORT_IT_TO_SUPPORT_CHATS)s"),
+            text=_("Invalid recovery key."),
             locale=locale,
-        ) % {
-            "REPORT_IT_TO_SUPPORT_CHATS": t.translate(
-                text=REPORT_IT_TO_SUPPORT_CHATS, locale=locale
-            ),
-        }
+        )
 
 
 class NewDeviceKeyNotFound(AbstractException):
@@ -72,13 +59,9 @@ class NewDeviceKeyNotFound(AbstractException):
 
     def get_error_message(self, locale: str = DEFAULT_LOCALE) -> str:
         return t.translate(
-            text=_("New device key not found. %(REPORT_IT_TO_SUPPORT_CHATS)s"),
+            text=_("New device key not found."),
             locale=locale,
-        ) % {
-            "REPORT_IT_TO_SUPPORT_CHATS": t.translate(
-                text=REPORT_IT_TO_SUPPORT_CHATS, locale=locale
-            ),
-        }
+        )
 
 
 class CannotDeleteCallerException(AbstractException):
@@ -88,14 +71,8 @@ class CannotDeleteCallerException(AbstractException):
     def get_error_message(self, locale: str = DEFAULT_LOCALE) -> str:
         return t.translate(
             text=_(
-                "The access token you’re trying to delete is currently in use by this device, so removing access is not possible.\n"
-                "%(REPORT_IT_TO_SUPPORT_CHATS)s"
-            )
-            % {
-                "REPORT_IT_TO_SUPPORT_CHATS": t.translate(
-                    text=REPORT_IT_TO_SUPPORT_CHATS, locale=locale
-                )
-            },
+                "The access token you’re trying to delete is currently in use by this device, so removing access is not possible."
+            ),
             locale=locale,
         )
 
