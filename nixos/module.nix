@@ -144,7 +144,7 @@ in
             // {
               HOME = "/root";
               PYTHONUNBUFFERED = "1";
-              SP_API_OTEL_ENABLED = builtins.toString cfg.opentelemetry.enable;
+              SP_API_OTEL_ENABLED = toString cfg.opentelemetry.enable;
               KANIDM_ADMIN_TOKEN_FILE =
                 sp.passthru.auth.mkServiceAccountTokenFP unix-user;
             }
@@ -203,7 +203,7 @@ in
             // {
               HOME = "/root";
               PYTHONUNBUFFERED = "1";
-              SP_API_OTEL_ENABLED = builtins.toString cfg.opentelemetry.enable;
+              SP_API_OTEL_ENABLED = toString cfg.opentelemetry.enable;
             }
             // config.networking.proxy.envVars
             // (lib.optionalAttrs cfg.opentelemetry.enable
@@ -370,13 +370,16 @@ in
       };
     };
 
-    services.dovecot2.extraConfig = lib.mkAfter ''
-      passdb {
-        driver = checkpassword
-        mechanisms = plain login
-        args = ${dovecot-auth-script}/bin/dovecot-auth-script.sh
+    services.dovecot2.settings.passdb = lib.mkAfter [
+      {
+        driver = "checkpassword";
+        mechanisms = [
+          "plain"
+          "login"
+        ];
+        args = "${dovecot-auth-script}/bin/dovecot-auth-script.sh";
       }
-    '';
+    ];
 
     selfprivacy.auth.clients."${oauth-client-id}" = {
       displayName = "SelfPrivacy Self-Service Portal";
