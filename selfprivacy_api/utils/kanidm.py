@@ -56,26 +56,24 @@ def check_kanidm_response_type(
     if response_data is None:
         raise KanidmReturnEmptyResponse(endpoint=endpoint, method=method)
 
-    if data_type == "list":
-        if not isinstance(response_data, list):
-            raise KanidmReturnUnknownResponseType(
-                response_data=response_data,
-                endpoint=endpoint,
-                method=method,
-            )
+    if data_type == "list" and not isinstance(response_data, list):
+        raise KanidmReturnUnknownResponseType(
+            response_data=response_data,
+            endpoint=endpoint,
+            method=method,
+        )
 
-    elif data_type == "dict":
-        if not isinstance(response_data, dict):
-            raise KanidmReturnUnknownResponseType(
-                response_data=response_data,
-                endpoint=endpoint,
-                method=method,
-            )
+    elif data_type == "dict" and not isinstance(response_data, dict):
+        raise KanidmReturnUnknownResponseType(
+            response_data=response_data,
+            endpoint=endpoint,
+            method=method,
+        )
 
 
 async def send_kanidm_query(
     endpoint: str, method: str = "GET", data=None
-) -> Union[dict, list]:
+) -> dict | list:
     """
     Sends a request to the Kanidm API.
 
@@ -85,7 +83,7 @@ async def send_kanidm_query(
         data (Optional[dict], optional): The data to send in the request body. Defaults to None.
 
     Returns:
-        Union[dict, list]: The response data.
+        dict | list: The response data.
 
     Raises:
         KanidmQueryError: If an error occurs during the request.
