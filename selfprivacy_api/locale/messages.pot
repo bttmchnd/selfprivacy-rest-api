@@ -1,43 +1,44 @@
-# SELFPPRIVACY API TRANSLATION TEMPLATE
-# Copyright (C) 2025
-# This file is distributed under the same license as the SelfPrivacy API package.
-# FIRST AUTHOR <dettlaff@riseup.net>, 2025.
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
+#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: 1.0\n"
-"Report-Msgid-Bugs-To: https://git.selfprivacy.org/SelfPrivacy/selfprivacy-api/issues\n"
-"POT-Creation-Date: 2025-10-19 12:41+0400\n"
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-12 19:11+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: dettlaff <dettlaff@riseup.net>\n"
-"Language-Team: English <privacy@selfprivacy.org>\n"
-"Language: en\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 #: selfprivacy_api/utils/kanidm.py:31
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:198
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:194
 msgid "Error creating Kanidm token"
 msgstr ""
 
-#: selfprivacy_api/utils/kanidm.py:123
+#: selfprivacy_api/utils/kanidm.py:121
 msgid "No JSON found in Kanidm response."
 msgstr ""
 
-#: selfprivacy_api/utils/kanidm.py:135
+#: selfprivacy_api/utils/kanidm.py:133
 msgid "Kanidm is not responding to requests."
 msgstr ""
 
-#: selfprivacy_api/utils/kanidm.py:158
+#: selfprivacy_api/utils/kanidm.py:156
 msgid "Kanidm access issue"
 msgstr ""
 
-#: selfprivacy_api/utils/kanidm.py:360
+#: selfprivacy_api/utils/kanidm.py:357
 msgid "Kanidm is not responding to requests. Connection error."
 msgstr ""
 
-#: selfprivacy_api/utils/kanidm.py:369
+#: selfprivacy_api/utils/kanidm.py:366
 msgid "Unknown error while checking the Kanidm admin token."
 msgstr ""
 
@@ -725,7 +726,7 @@ msgid ""
 "Response: %(response)s"
 msgstr ""
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:165
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:163
 #, python-format
 msgid ""
 "Failed to get access to Kanidm admin account:\n"
@@ -740,7 +741,7 @@ msgid ""
 "Kanidm's CLI output: %(output)s"
 msgstr ""
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:210
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:206
 #, python-format
 msgid ""
 "Kanidm CLI returned an error.\n"
@@ -753,7 +754,7 @@ msgid ""
 "Error: %(error)s"
 msgstr ""
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:242
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:238
 #, python-format
 msgid ""
 "Сouldn't get a valid Kanidm token.\n"
@@ -762,7 +763,7 @@ msgid ""
 "%(REPORT_IT_TO_SUPPORT_CHATS)s"
 msgstr ""
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:278
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:274
 #, python-format
 msgid ""
 "Kanidm didn't return a password reset link.\n"

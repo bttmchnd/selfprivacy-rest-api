@@ -112,31 +112,39 @@ from selfprivacy_api.utils.localization import TranslateSystemMessage as t
 print(t.translate(text=text, locale="au"))
 ```
 
-## Extract strings into a .pot file
+## Extract strings and update existing translations
 
-1. Add your files to gettext_extract.sh
+1. Add new files to gettext_extract.sh
 
 2. Run gettext_extract.sh
 
-## Create or update a language (.po .mo)
+The script regenerates `selfprivacy_api/locale/messages.pot`, updates existing
+`.po` files with `msgmerge`, and compiles `.mo` files.
+Existing translation metadata such as `Last-Translator`, `Language-Team`, and
+`PO-Revision-Date` is kept in the `.po` files.
 
-Create .po
+## Create a new language (.po .mo)
+
+Create `.po` only when adding a language for the first time:
 ```
+mkdir -p selfprivacy_api/locale/es/LC_MESSAGES
+
 msginit \
-  --locale=ru_RU \
+  --no-translator \
+  --locale=es_ES.UTF-8 \
   --input=selfprivacy_api/locale/messages.pot \
-  --output-file=selfprivacy_api/locale/ru/LC_MESSAGES/messages.po
+  --output-file=selfprivacy_api/locale/es/LC_MESSAGES/messages.po
 ```
 
-Ensure UTF-8 encoding for the .po
+Edit the header in the new `.po` file and set translator metadata:
 ```
-iconv -f ISO-8859-5 -t UTF-8 \
-  selfprivacy_api/locale/ru/LC_MESSAGES/messages.po \
-  -o selfprivacy_api/locale/ru/LC_MESSAGES/messages.utf8.po && \
-mv selfprivacy_api/locale/ru/LC_MESSAGES/messages.utf8.po selfprivacy_api/locale/ru/LC_MESSAGES/messages.po
+"PO-Revision-Date: 2026-02-04 00:00+0400\n"
+"Last-Translator: Name <email@example.org>\n"
+"Language-Team: Spanish <team@example.org>\n"
+"Language: es\n"
 ```
 
-Compile .mo
+After that, use gettext_extract.sh to update and compile it:
 ```
-msgfmt -o selfprivacy_api/locale/ru/LC_MESSAGES/messages.mo selfprivacy_api/locale/ru/LC_MESSAGES/messages.po
+./gettext_extract.sh
 ```

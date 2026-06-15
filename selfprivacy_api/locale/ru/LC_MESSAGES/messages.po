@@ -7,8 +7,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
-"Report-Msgid-Bugs-To: https://git.selfprivacy.org/SelfPrivacy/selfprivacy-api/issues\n"
-"POT-Creation-Date: 2025-10-19 12:41+0400\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-06-12 19:11+0400\n"
 "PO-Revision-Date: 2026-02-04 00:00+0400\n"
 "Last-Translator: def <dettlaff@riseup.net>\n"
 "Language-Team: Russian <gnu@d07.ru>\n"
@@ -19,31 +19,64 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: selfprivacy_api/utils/kanidm.py:31
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:194
+msgid "Error creating Kanidm token"
+msgstr "Ошибка при создании токена Kanidm"
+
+#: selfprivacy_api/utils/kanidm.py:121
+msgid "No JSON found in Kanidm response."
+msgstr "В ответе Kanidm не найден JSON."
+
+#: selfprivacy_api/utils/kanidm.py:133
+msgid "Kanidm is not responding to requests."
+msgstr "Kanidm не отвечает на запросы."
+
+#: selfprivacy_api/utils/kanidm.py:156
+msgid "Kanidm access issue"
+msgstr "Проблема доступа к Kanidm"
+
+#: selfprivacy_api/utils/kanidm.py:357
+#, fuzzy
+msgid "Kanidm is not responding to requests. Connection error."
+msgstr "Kanidm не отвечает на запросы."
+
+#: selfprivacy_api/utils/kanidm.py:366
+msgid "Unknown error while checking the Kanidm admin token."
+msgstr ""
+
+#: selfprivacy_api/actions/kanidm_credential_type.py:14
+msgid ""
+"Error while trying to get the Kanidm minimum credential type: Kanidm did not "
+"return a valid \"credential_type_minimum\" value for the group "
+"idm_all_persons."
+msgstr ""
+
 #: selfprivacy_api/actions/services.py:28
 #, python-format
 msgid "Move %(service)s"
 msgstr "Перемещение %(service)s"
 
-#: selfprivacy_api/actions/services.py:29
+#: selfprivacy_api/actions/services.py:30
 #, python-format
 msgid "Moving %(service)s data to %(volume)s"
 msgstr "Перемещение данных %(service)s на %(volume)s"
 
-#: selfprivacy_api/actions/system.py:79
+#: selfprivacy_api/actions/system.py:141
 msgid "Rebuild system"
 msgstr "Пересборка системы"
 
-#: selfprivacy_api/actions/system.py:81
+#: selfprivacy_api/actions/system.py:143
 msgid ""
 "Applying the new system configuration by building the new NixOS generation."
 msgstr ""
 "Применение новой конфигурации системы путём сборки новой генерации NixOS."
 
-#: selfprivacy_api/actions/system.py:103
+#: selfprivacy_api/actions/system.py:165
 msgid "Upgrade system"
 msgstr "Обновление системы"
 
-#: selfprivacy_api/actions/system.py:104
+#: selfprivacy_api/actions/system.py:166
 msgid "Upgrading the system to the latest version."
 msgstr "Обновление системы до последней версии."
 
@@ -115,39 +148,39 @@ msgstr "Задача полного резервного копирования 
 msgid "Password deleted successfully"
 msgstr "Пароль успешно удалён"
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:108
+#: selfprivacy_api/graphql/mutations/system_mutations.py:113
 msgid "Timezone changed"
 msgstr "Часовой пояс изменён"
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:136
+#: selfprivacy_api/graphql/mutations/system_mutations.py:141
 msgid "Auto-upgrade settings changed"
 msgstr "Настройки автообновления изменены"
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:165
+#: selfprivacy_api/graphql/mutations/system_mutations.py:170
 msgid "SSH settings changed"
 msgstr "Настройки SSH изменены"
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:181
+#: selfprivacy_api/graphql/mutations/system_mutations.py:186
 msgid "Starting system rebuild"
 msgstr "Запуск пересборки системы"
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:222
+#: selfprivacy_api/graphql/mutations/system_mutations.py:227
 msgid "Starting system upgrade"
 msgstr "Запуск обновления системы"
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:242
+#: selfprivacy_api/graphql/mutations/system_mutations.py:247
 msgid "System reboot has started"
 msgstr "Перезапуск системы начат"
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:258
+#: selfprivacy_api/graphql/mutations/system_mutations.py:263
 msgid "There is no repository to pull changes from."
 msgstr "Нет репозитория, из которого можно получить изменения."
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:274
+#: selfprivacy_api/graphql/mutations/system_mutations.py:279
 msgid "Garbage collector started..."
 msgstr "Сборщик мусора запущен..."
 
-#: selfprivacy_api/graphql/mutations/system_mutations.py:296
+#: selfprivacy_api/graphql/mutations/system_mutations.py:308
 msgid "Provider set"
 msgstr "Провайдер установлен"
 
@@ -155,7 +188,9 @@ msgstr "Провайдер установлен"
 msgid ""
 "New password applied an an email password. To use Single Sign On, please "
 "update the SelfPrivacy app."
-msgstr "Новый пароль применён как пароль электронной почты. Чтобы использовать единый вход (SSO), обновите приложение SelfPrivacy."
+msgstr ""
+"Новый пароль применён как пароль электронной почты. Чтобы использовать "
+"единый вход (SSO), обновите приложение SelfPrivacy."
 
 #: selfprivacy_api/graphql/mutations/users_mutations.py:124
 msgid "User created"
@@ -211,7 +246,9 @@ msgstr "Уже используется новая схема хранения."
 
 #: selfprivacy_api/graphql/mutations/storage_mutations.py:172
 msgid "Migration to binds started, rebuild the system to apply changes"
-msgstr "Начат переход на новую схему хранения. Пересоберите систему, чтобы применить изменения."
+msgstr ""
+"Начат переход на новую схему хранения. Пересоберите систему, чтобы применить "
+"изменения."
 
 #: selfprivacy_api/graphql/mutations/services_mutations.py:38
 msgid "Service not found"
@@ -362,7 +399,9 @@ msgstr "Переход на новую схему хранения"
 
 #: selfprivacy_api/jobs/migrate_to_binds.py:389
 msgid "Migration required to use the new disk space management."
-msgstr "Чтобы использовать новое управление местом на диске, нужен переход на новую схему хранения."
+msgstr ""
+"Чтобы использовать новое управление местом на диске, нужен переход на новую "
+"схему хранения."
 
 #: selfprivacy_api/jobs/nix_collect_garbage.py:68
 msgid "Garbage collection completed."
@@ -429,47 +468,51 @@ msgstr ""
 msgid ""
 "Cannot start a backup of %(service_id)s, another operation is running: "
 "%(op_type)s"
-msgstr "Нельзя запустить резервное копирование %(service_id)s, выполняется другая операция: %(op_type)s"
+msgstr ""
+"Нельзя запустить резервное копирование %(service_id)s, выполняется другая "
+"операция: %(op_type)s"
 
 #: selfprivacy_api/backup/jobs.py:71
 #, python-format
 msgid "Backup %(display_name)s"
 msgstr "Резервное копирование %(display_name)s"
 
-#: selfprivacy_api/backup/jobs.py:72
+#: selfprivacy_api/backup/jobs.py:73
 #, python-format
 msgid "Backing up %(display_name)s"
 msgstr "Создание резервной копии %(display_name)s"
 
-#: selfprivacy_api/backup/jobs.py:79
+#: selfprivacy_api/backup/jobs.py:81
 #, python-format
 msgid ""
 "Cannot start a restore of %(service_id)s, another operation is running: "
 "%(op_type)s"
-msgstr "Нельзя запустить восстановление %(service_id)s, выполняется другая операция: %(op_type)s"
+msgstr ""
+"Нельзя запустить восстановление %(service_id)s, выполняется другая операция: "
+"%(op_type)s"
 
-#: selfprivacy_api/backup/jobs.py:93
+#: selfprivacy_api/backup/jobs.py:95
 msgid "Total restore"
 msgstr "Полное восстановление"
 
-#: selfprivacy_api/backup/jobs.py:94
+#: selfprivacy_api/backup/jobs.py:96
 msgid "Restoring all enabled services"
 msgstr "Восстановление всех включённых сервисов"
 
-#: selfprivacy_api/backup/jobs.py:114
+#: selfprivacy_api/backup/jobs.py:116
 msgid "Total backup"
 msgstr "Полное резервное копирование"
 
-#: selfprivacy_api/backup/jobs.py:115
+#: selfprivacy_api/backup/jobs.py:117
 msgid "Backing up all the enabled services"
 msgstr "Резервное копирование всех включённых сервисов"
 
-#: selfprivacy_api/backup/jobs.py:129
+#: selfprivacy_api/backup/jobs.py:131
 #, python-format
 msgid "Restore %(display_name)s"
 msgstr "Восстановление %(display_name)s"
 
-#: selfprivacy_api/backup/jobs.py:130
+#: selfprivacy_api/backup/jobs.py:133
 #, python-format
 msgid "Restoring %(display_name)s from %(snapshot_id)s"
 msgstr "Восстановление %(display_name)s из %(snapshot_id)s"
@@ -490,7 +533,9 @@ msgstr "пересборка системы"
 #: selfprivacy_api/exceptions/__init__.py:12
 msgid ""
 "Your SelfPrivacy app is out of date, please update it to use new features."
-msgstr "Ваше приложение SelfPrivacy устарело; обновите его, чтобы использовать новые функции."
+msgstr ""
+"Ваше приложение SelfPrivacy устарело; обновите его, чтобы использовать новые "
+"функции."
 
 #: selfprivacy_api/exceptions/__init__.py:16
 msgid ""
@@ -504,7 +549,7 @@ msgstr ""
 msgid "The API is using the wrong user repository."
 msgstr "API использует неверный репозиторий пользователей."
 
-#: selfprivacy_api/exceptions/kanidm.py:20
+#: selfprivacy_api/exceptions/kanidm.py:7
 msgid ""
 "Kanidm is the identity and authentication service that manages users and "
 "access to system services."
@@ -512,13 +557,20 @@ msgstr ""
 "Kanidm — это сервис идентификации и аутентификации, который управляет "
 "пользователями и доступом к системным сервисам."
 
-#: selfprivacy_api/exceptions/kanidm.py:24
+#: selfprivacy_api/exceptions/kanidm.py:11
 msgid ""
 "In some cases, a Kanidm update may introduce breaking changes affecting the "
 "API, CLI commands, or configuration compatibility."
 msgstr ""
 "В некоторых случаях обновление Kanidm может внести несовместимые изменения, "
 "затрагивающие API, команды CLI или совместимость конфигурации."
+
+#: selfprivacy_api/exceptions/kanidm.py:15
+msgid ""
+"Console commands to debug:\n"
+"\"systemctl status kanidm.service\"\n"
+"\"journalctl -u kanidm.service -f\""
+msgstr ""
 
 #: selfprivacy_api/exceptions/services.py:26
 #, python-format
@@ -545,7 +597,7 @@ msgstr ""
 "Выполненная команда: %(command)s\n"
 "Вывод: %(output)s"
 
-#: selfprivacy_api/exceptions/system.py:62
+#: selfprivacy_api/exceptions/system.py:61
 #, python-format
 msgid ""
 "Invalid timezone: %(timezone)s\n"
@@ -558,7 +610,7 @@ msgstr ""
 "Список доступных часовых поясов:\n"
 "https://data.iana.org/time-zones/data/zone.tab"
 
-#: selfprivacy_api/exceptions/system.py:91
+#: selfprivacy_api/exceptions/system.py:89
 #, python-format
 msgid ""
 "%(description)s\n"
@@ -572,6 +624,18 @@ msgstr ""
 "Команда: %(command)s\n"
 "Использованный шаблон regex: %(regex_pattern)s\n"
 "Данные: %(data)s"
+
+#: selfprivacy_api/exceptions/system.py:120
+#, python-format
+msgid ""
+"The provider %(provider)s requires additional secrets, but they were not "
+"provided."
+msgstr ""
+
+#: selfprivacy_api/exceptions/system.py:139
+#, python-format
+msgid "The provider %(provider)s does not use the provided additional secrets."
+msgstr ""
 
 #: selfprivacy_api/exceptions/tokens.py:21
 #, python-format
@@ -612,7 +676,7 @@ msgstr ""
 "устройством, поэтому отключить доступ невозможно.\n"
 "%(REPORT_IT_TO_SUPPORT_CHATS)s"
 
-#: selfprivacy_api/exceptions/tokens.py:109
+#: selfprivacy_api/exceptions/tokens.py:108
 msgid ""
 "Specified expiration date is in the past. Please provide a future date.\n"
 "If you believe this is a mistake, there may be a problem with the server's "
@@ -622,7 +686,7 @@ msgstr ""
 "Если вы считаете, что это ошибка, возможно, на сервере неверно настроены "
 "дата/время."
 
-#: selfprivacy_api/exceptions/tokens.py:121
+#: selfprivacy_api/exceptions/tokens.py:120
 msgid "Uses left must be greater than 0."
 msgstr "Оставшееся количество использований должно быть больше 0."
 
@@ -638,7 +702,8 @@ msgid ""
 "%(KANIDM_DESCRIPTION)s\n"
 msgstr ""
 "Пользователь или группа не найдены.\n"
-"Kanidm использует одну и ту же ошибку для отсутствующих пользователей и групп.\n"
+"Kanidm использует одну и ту же ошибку для отсутствующих пользователей и "
+"групп.\n"
 "%(KANIDM_DESCRIPTION)s\n"
 
 #: selfprivacy_api/exceptions/users/__init__.py:52
@@ -651,31 +716,34 @@ msgid ""
 "Username is in reserved list or have reserved prefix.\n"
 "Reserved prefix: %(forbidden_prefix)s."
 msgstr ""
-"Имя пользователя находится в списке зарезервированных или имеет зарезервированный префикс.\n"
+"Имя пользователя находится в списке зарезервированных или имеет "
+"зарезервированный префикс.\n"
 "Зарезервированный префикс: %(forbidden_prefix)s."
 
-#: selfprivacy_api/exceptions/users/__init__.py:84
+#: selfprivacy_api/exceptions/users/__init__.py:83
 msgid "Username is in reserved list or have reserved prefix."
-msgstr "Имя пользователя находится в списке зарезервированных или имеет зарезервированный префикс."
+msgstr ""
+"Имя пользователя находится в списке зарезервированных или имеет "
+"зарезервированный префикс."
 
-#: selfprivacy_api/exceptions/users/__init__.py:98
+#: selfprivacy_api/exceptions/users/__init__.py:97
 msgid "User already exists"
 msgstr "Пользователь уже существует"
 
-#: selfprivacy_api/exceptions/users/__init__.py:109
+#: selfprivacy_api/exceptions/users/__init__.py:108
 msgid "Username must be alphanumeric and start with a letter.\n"
 msgstr ""
 "Имя пользователя должно состоять из букв и цифр и начинаться с буквы.\n"
 
-#: selfprivacy_api/exceptions/users/__init__.py:122
+#: selfprivacy_api/exceptions/users/__init__.py:121
 msgid "Username is too long. Must be less than 32 characters."
 msgstr "Имя пользователя слишком длинное. Должно быть меньше 32 символов."
 
-#: selfprivacy_api/exceptions/users/__init__.py:134
+#: selfprivacy_api/exceptions/users/__init__.py:133
 msgid "Password cannot be empty."
 msgstr "Пароль не может быть пустым."
 
-#: selfprivacy_api/exceptions/users/__init__.py:145
+#: selfprivacy_api/exceptions/users/__init__.py:144
 msgid "Display name is too long. Must be less than 256 characters."
 msgstr "Отображаемое имя слишком длинное. Должно быть меньше 256 символов."
 
@@ -738,8 +806,8 @@ msgstr ""
 "Метод: %(method)s\n"
 "Ответ: %(response)s"
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:165
-#, python-format
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:163
+#, fuzzy, python-format
 msgid ""
 "Failed to get access to Kanidm admin account:\n"
 "Kanidm CLI did not reset the admin password.\n"
@@ -750,7 +818,6 @@ msgid ""
 "%(KANIDM_DEBUG_HELP)s\n"
 "\n"
 "Used command: %(command)s\n"
-"Used regex pattern: %(regex_pattern)s\n"
 "Kanidm's CLI output: %(output)s"
 msgstr ""
 "Не удалось получить доступ к учётной записи администратора Kanidm:\n"
@@ -765,11 +832,7 @@ msgstr ""
 "Использованный шаблон regex: %(regex_pattern)s\n"
 "Вывод Kanidm CLI: %(output)s"
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:201
-msgid "Error creating Kanidm token"
-msgstr "Ошибка при создании токена Kanidm"
-
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:213
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:206
 #, python-format
 msgid ""
 "Kanidm CLI returned an error.\n"
@@ -790,7 +853,7 @@ msgstr ""
 "Использованная команда: %(command)s\n"
 "Ошибка: %(error)s"
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:248
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:238
 #, python-format
 msgid ""
 "Сouldn't get a valid Kanidm token.\n"
@@ -803,7 +866,7 @@ msgstr ""
 "%(KANIDM_PROBLEMS)s\n"
 "%(REPORT_IT_TO_SUPPORT_CHATS)s"
 
-#: selfprivacy_api/exceptions/users/kanidm_repository.py:284
+#: selfprivacy_api/exceptions/users/kanidm_repository.py:274
 #, python-format
 msgid ""
 "Kanidm didn't return a password reset link.\n"
@@ -835,15 +898,3 @@ msgstr "Ключ уже существует"
 #: selfprivacy_api/exceptions/users/ssh.py:58
 msgid "Invalid key type. Supported key types: "
 msgstr "Недопустимый тип ключа. Поддерживаемые типы ключей: "
-
-#: selfprivacy_api/repositories/users/kanidm_user_repository.py:152
-msgid "No JSON found in Kanidm response."
-msgstr "В ответе Kanidm не найден JSON."
-
-#: selfprivacy_api/repositories/users/kanidm_user_repository.py:164
-msgid "Kanidm is not responding to requests."
-msgstr "Kanidm не отвечает на запросы."
-
-#: selfprivacy_api/repositories/users/kanidm_user_repository.py:187
-msgid "Kanidm access issue"
-msgstr "Проблема доступа к Kanidm"

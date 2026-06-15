@@ -2,12 +2,14 @@
 
 # For more information, see the README.md section “How to Add Translations”.
 
+POT_FILE=selfprivacy_api/locale/messages.pot
+
 xgettext \
   --from-code=UTF-8 \
   --language=Python \
   -k_ \
   -kngettext:1,2 \
-  -o selfprivacy_api/locale/messages.pot \
+  -o "$POT_FILE" \
   selfprivacy_api/utils/localization.py \
   selfprivacy_api/utils/kanidm.py \
   selfprivacy_api/actions/ssh.py \
@@ -37,6 +39,13 @@ xgettext \
   selfprivacy_api/exceptions/system.py \
   selfprivacy_api/exceptions/tokens.py \
   selfprivacy_api/exceptions/users/__init__.py \
-  selfprivacy_api/exceptions/users/kanidm_repository.py \
-  selfprivacy_api/exceptions/users/ssh.py \
   selfprivacy_api/repositories/users/kanidm_user_repository.py \
+  selfprivacy_api/exceptions/users/kanidm_repository.py \
+  selfprivacy_api/exceptions/users/ssh.py
+
+for po_file in selfprivacy_api/locale/*/LC_MESSAGES/messages.po; do
+  [ -e "$po_file" ] || continue
+
+  msgmerge --update --backup=none "$po_file" "$POT_FILE"
+  msgfmt -o "${po_file%.po}.mo" "$po_file"
+done
