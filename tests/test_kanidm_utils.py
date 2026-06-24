@@ -20,7 +20,7 @@ from selfprivacy_api.exceptions.users.kanidm_repository import (
 from selfprivacy_api.utils.kanidm import (
     REDIS_TOKEN_KEY,
     KanidmAdminToken,
-    check_kanidm_response_type,
+    validate_kanidm_response_type,
     send_kanidm_query,
 )
 
@@ -132,9 +132,9 @@ def kanidm_admin_token_get_mock(mocker):
     return mock
 
 
-def test_check_kanidm_response_type_raises_for_none():
+def test_validate_kanidm_response_type_raises_for_none():
     with pytest.raises(KanidmReturnEmptyResponse):
-        check_kanidm_response_type("dict", None, "person/root", "GET")
+        validate_kanidm_response_type("dict", None, "person/root", "GET")
 
 
 @pytest.mark.parametrize(
@@ -144,11 +144,11 @@ def test_check_kanidm_response_type_raises_for_none():
         ("dict", []),
     ],
 )
-def test_check_kanidm_response_type_raises_for_unexpected_type(
+def test_validate_kanidm_response_type_raises_for_unexpected_type(
     data_type, response_data
 ):
     with pytest.raises(KanidmReturnUnknownResponseType):
-        check_kanidm_response_type(data_type, response_data, "person/root", "GET")
+        validate_kanidm_response_type(data_type, response_data, "person/root", "GET")
 
 
 @pytest.mark.asyncio
@@ -169,7 +169,7 @@ async def test_send_kanidm_query_success(
     assert endpoint == "https://auth.example.org/v1/person/root"
     assert kwargs["json"] == {"a": 1}
     assert kwargs["headers"]["Authorization"] == "Bearer token-123"
-    assert kwargs["timeout"] == 1
+    assert kwargs["timeout"] == 5
 
 
 @pytest.mark.asyncio
@@ -326,7 +326,7 @@ async def test_kanidm_admin_token_get_falls_back_to_env_token(mocker):
     token = await KanidmAdminToken.get()
 
     assert token == "env-token"
-    reset_password.assert_not_called()
+    reset_password.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -341,7 +341,7 @@ async def test_kanidm_admin_token_get_regenerates_token_when_needed(mocker):
         "selfprivacy_api.utils.kanidm.KanidmAdminToken._get_admin_token_from_env",
         new=mocker.AsyncMock(return_value=None),
     )
-    mocker.patch(
+    reset_password = mocker.patch(
         "selfprivacy_api.utils.kanidm.KanidmAdminToken.reset_idm_admin_password",
         return_value="new-password",
     )
@@ -353,6 +353,7 @@ async def test_kanidm_admin_token_get_regenerates_token_when_needed(mocker):
     token = await KanidmAdminToken.get()
 
     assert token == "new-token"
+    reset_password.assert_awaited_once_with()
     create_and_save.assert_awaited_once_with("new-password")
 
 
@@ -459,26 +460,36 @@ async def test_create_and_save_token_raises_on_login_error(mocker):
     assert "login failed" in error.value.error
 
 
-def test_reset_idm_admin_password_returns_parsed_password(mocker):
+@pytest.mark.asyncio
+async def test_reset_idm_admin_password_returns_parsed_password(mocker):
     mocker.patch(
-        "selfprivacy_api.utils.kanidm.subprocess.check_output",
-        return_value='noise {"password":"fresh-password"} more-noise',
+        "selfprivacy_api.utils.kanidm.asyncio.create_subprocess_exec",
+        return_value=DummyProcess(
+            stdout=b'noise {"password":"fresh-password"} more-noise',
+            stderr=b"",
+            returncode=0,
+        ),
     )
 
-    password = KanidmAdminToken.reset_idm_admin_password()
+    password = await KanidmAdminToken.reset_idm_admin_password()
 
     assert password == "fresh-password"
 
 
-def test_reset_idm_admin_password_raises_when_password_missing(mocker):
+@pytest.mark.asyncio
+async def test_reset_idm_admin_password_raises_when_password_missing(mocker):
     mocker.patch(
-        "selfprivacy_api.utils.kanidm.subprocess.check_output",
-        return_value="no password in this output",
+        "selfprivacy_api.utils.kanidm.asyncio.create_subprocess_exec",
+        return_value=DummyProcess(
+            stdout=b"no password in this output",
+            stderr=b"",
+            returncode=0,
+        ),
     )
     mocker.patch("selfprivacy_api.utils.kanidm.re.search", return_value=None)
 
     with pytest.raises(KanidmDidNotReturnAdminPassword):
-        KanidmAdminToken.reset_idm_admin_password()
+        await KanidmAdminToken.reset_idm_admin_password()
 
 
 @pytest.mark.asyncio

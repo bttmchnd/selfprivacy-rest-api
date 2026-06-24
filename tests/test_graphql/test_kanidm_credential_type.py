@@ -1,18 +1,19 @@
 from unittest.mock import AsyncMock
 
+from selfprivacy_api.exceptions.users.kanidm_repository import KanidmQueryError
 from selfprivacy_api.models.kanidm_credential_type import KanidmCredentialType
-from tests.test_graphql.common import assert_empty, assert_ok, get_data
+from tests.test_graphql.common import assert_empty, assert_errorcode, assert_ok, get_data
 
 KANIDM_GET_MIN_QUERY = """
 query MyQuery {
   kanidm {
-    getMinimumKanidmCredentialType
+    minimumCredentialType
   }
 }
 """
 
 KANIDM_SET_MIN_MUTATION = """
-mutation MyMutation($minimumCredentialType: SetKanidmMinimumCredentialTypeInput!) {
+mutation MyMutation($minimumCredentialType: KanidmCredentialType!) {
   kanidm {
     setKanidmMinimumCredentialType(minimumCredentialType: $minimumCredentialType) {
       code
@@ -34,7 +35,7 @@ def test_graphql_get_minimum_kanidm_credential_type(authorized_client, mocker):
     response = authorized_client.post("/graphql", json={"query": KANIDM_GET_MIN_QUERY})
     data = get_data(response)
 
-    assert data["kanidm"]["getMinimumKanidmCredentialType"] == "mfa"
+    assert data["kanidm"]["minimumCredentialType"] == "mfa"
 
 
 def test_graphql_set_minimum_kanidm_credential_type(authorized_client, mocker):
@@ -48,7 +49,7 @@ def test_graphql_set_minimum_kanidm_credential_type(authorized_client, mocker):
         json={
             "query": KANIDM_SET_MIN_MUTATION,
             "variables": {
-                "minimumCredentialType": {"minimumCredentialType": "passkey"},
+                "minimumCredentialType": "passkey",
             },
         },
     )
@@ -57,6 +58,36 @@ def test_graphql_set_minimum_kanidm_credential_type(authorized_client, mocker):
     output = data["kanidm"]["setKanidmMinimumCredentialType"]
     assert_ok(output, code=200)
     assert output["minimumCredentialType"] == "passkey"
+
+
+def test_graphql_set_minimum_kanidm_credential_type_query_error(
+    authorized_client, mocker
+):
+    mocker.patch(
+        "selfprivacy_api.graphql.mutations.kanidm_mutations.set_kanidm_minimum_credential_type_action",
+        new=AsyncMock(
+            side_effect=KanidmQueryError(
+                endpoint="group/idm_all_persons/_attr/credential_type_minimum",
+                method="PUT",
+                error_text="failed",
+            )
+        ),
+    )
+
+    response = authorized_client.post(
+        "/graphql",
+        json={
+            "query": KANIDM_SET_MIN_MUTATION,
+            "variables": {
+                "minimumCredentialType": "passkey",
+            },
+        },
+    )
+    data = get_data(response)
+
+    output = data["kanidm"]["setKanidmMinimumCredentialType"]
+    assert_errorcode(output, code=500)
+    assert output["minimumCredentialType"] is None
 
 
 def test_graphql_get_minimum_kanidm_credential_type_unauthorized(client):
@@ -70,7 +101,7 @@ def test_graphql_set_minimum_kanidm_credential_type_unauthorized(client):
         json={
             "query": KANIDM_SET_MIN_MUTATION,
             "variables": {
-                "minimumCredentialType": {"minimumCredentialType": "passkey"},
+                "minimumCredentialType": "passkey",
             },
         },
     )

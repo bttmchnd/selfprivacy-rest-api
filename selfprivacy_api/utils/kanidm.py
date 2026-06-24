@@ -3,9 +3,8 @@ import gettext
 import logging
 import os
 import re
-import subprocess
 from json import JSONDecodeError
-from typing import Any, Optional, Union
+from typing import Any, Optional
 
 import aiofiles
 import httpx
@@ -35,7 +34,7 @@ def get_kanidm_url():
     return f"https://auth.{get_domain()}"
 
 
-def check_kanidm_response_type(
+def validate_kanidm_response_type(
     data_type: str,
     response_data: Any,
     endpoint: str,
@@ -109,7 +108,7 @@ async def send_kanidm_query(
                     "Authorization": f"Bearer {await KanidmAdminToken.get()}",
                     "Content-Type": "application/json",
                 },
-                timeout=1,
+                timeout=5,
             )
 
             response_data = response.json()
@@ -210,7 +209,7 @@ class KanidmAdminToken:
             "The Kanidm admin token from the environment is missing or invalid. Regenerating."
         )
 
-        kanidm_admin_password = KanidmAdminToken.reset_idm_admin_password()
+        kanidm_admin_password = await KanidmAdminToken.reset_idm_admin_password()
         return await KanidmAdminToken._create_and_save_token(kanidm_admin_password)
 
     @staticmethod
@@ -302,7 +301,7 @@ class KanidmAdminToken:
         return kanidm_admin_token
 
     @staticmethod
-    def reset_idm_admin_password() -> str:
+    async def reset_idm_admin_password() -> str:
         command = [
             "kanidmd",
             "recover-account",
@@ -313,10 +312,25 @@ class KanidmAdminToken:
             "json",
         ]
 
-        output = subprocess.check_output(
-            command,
-            text=True,
-        )
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *command,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout, stderr = await proc.communicate()
+            if proc.returncode != 0:
+                raise KanidmCliSubprocessError(
+                    command=" ".join(command),
+                    error=stderr.decode(errors="replace"),
+                )
+        except OSError as error:
+            raise KanidmCliSubprocessError(
+                command=" ".join(command),
+                error=str(error),
+            )
+
+        output = stdout.decode(errors="replace")
 
         regex_pattern = r'"password":"([^"]+)"'
         match = re.search(regex_pattern, output)

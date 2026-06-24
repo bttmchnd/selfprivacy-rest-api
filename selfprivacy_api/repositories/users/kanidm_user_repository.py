@@ -16,7 +16,7 @@ from selfprivacy_api.repositories.users.abstract_user_repository import (
 )
 from selfprivacy_api.services import KANIDM_A_RECORD
 from selfprivacy_api.utils import get_domain
-from selfprivacy_api.utils.kanidm import check_kanidm_response_type, send_kanidm_query
+from selfprivacy_api.utils.kanidm import validate_kanidm_response_type, send_kanidm_query
 
 SP_ADMIN_GROUPS = ["sp.admins"]
 SP_DEFAULT_GROUPS = ["sp.full_users"]
@@ -134,7 +134,7 @@ class KanidmUserRepository(AbstractUserRepository):
         method = "GET"
         users_data = await send_kanidm_query(endpoint=endpoint, method=method)
 
-        check_kanidm_response_type(
+        validate_kanidm_response_type(
             data_type="list",
             response_data=users_data,
             endpoint=endpoint,
@@ -271,7 +271,7 @@ class KanidmUserRepository(AbstractUserRepository):
         )
 
         try:
-            check_kanidm_response_type(
+            validate_kanidm_response_type(
                 data_type="dict",
                 endpoint=endpoint,
                 method=method,
@@ -334,7 +334,7 @@ class KanidmUserRepository(AbstractUserRepository):
             method=method,
         )
 
-        check_kanidm_response_type(
+        validate_kanidm_response_type(
             endpoint=endpoint,
             method=method,
             data_type="dict",
@@ -376,7 +376,7 @@ class KanidmUserRepository(AbstractUserRepository):
             method=method,
         )
 
-        check_kanidm_response_type(
+        validate_kanidm_response_type(
             endpoint=endpoint,
             method=method,
             data_type="list",

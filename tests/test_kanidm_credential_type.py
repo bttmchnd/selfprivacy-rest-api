@@ -39,10 +39,6 @@ async def test_set_kanidm_credential_type(mocker):
         "selfprivacy_api.actions.kanidm_credential_type.send_kanidm_query",
         return_value={"status": "ok"},
     )
-    mocker.patch(
-        "selfprivacy_api.actions.kanidm_credential_type.get_kanidm_minimum_credential_type",
-        return_value=KanidmCredentialType.passkey,
-    )
 
     await set_kanidm_minimum_credential_type(KanidmCredentialType.passkey)
     send_query.assert_called_once_with(

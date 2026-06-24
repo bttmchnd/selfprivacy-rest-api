@@ -3,8 +3,8 @@ import gettext
 from selfprivacy_api.exceptions.users.kanidm_repository import KanidmQueryError
 from selfprivacy_api.models.kanidm_credential_type import KanidmCredentialType
 from selfprivacy_api.utils.kanidm import (
-    check_kanidm_response_type,
     send_kanidm_query,
+    validate_kanidm_response_type,
 )
 
 _ = gettext.gettext
@@ -24,7 +24,7 @@ async def get_kanidm_minimum_credential_type() -> KanidmCredentialType:
         method=method,
     )
 
-    check_kanidm_response_type(
+    validate_kanidm_response_type(
         endpoint=endpoint,
         method=method,
         data_type="list",
