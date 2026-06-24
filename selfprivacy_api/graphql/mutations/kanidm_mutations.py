@@ -28,19 +28,18 @@ class KanidmMutations:
             await set_kanidm_minimum_credential_type_action(
                 minimum_credential_type=minimum_credential_type
             )
+        except AbstractException as error:
+            return KanidmCredentialTypeMutationReturn(
+                success=False,
+                message=error.get_error_message(locale=locale),
+                code=error.code,
+            )
         except Exception as error:
-            if isinstance(error, AbstractException):
-                return KanidmCredentialTypeMutationReturn(
-                    success=False,
-                    message=error.get_error_message(locale=locale),
-                    code=error.code,
-                )
-            else:
-                return KanidmCredentialTypeMutationReturn(
-                    success=False,
-                    message=str(error),
-                    code=400,
-                )
+            return KanidmCredentialTypeMutationReturn(
+                success=False,
+                message=str(error),
+                code=400,
+            )
 
         return KanidmCredentialTypeMutationReturn(
             success=True,
