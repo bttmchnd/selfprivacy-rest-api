@@ -2,7 +2,12 @@ from unittest.mock import AsyncMock
 
 from selfprivacy_api.exceptions.users.kanidm_repository import KanidmQueryError
 from selfprivacy_api.models.kanidm_credential_type import KanidmCredentialType
-from tests.test_graphql.common import assert_empty, assert_errorcode, assert_ok, get_data
+from tests.test_graphql.common import (
+    assert_empty,
+    assert_errorcode,
+    assert_ok,
+    get_data,
+)
 
 KANIDM_GET_MIN_QUERY = """
 query MyQuery {
