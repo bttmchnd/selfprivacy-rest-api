@@ -1,8 +1,8 @@
 import asyncio
 import gettext
+import json
 import logging
 import os
-import re
 from json import JSONDecodeError
 from typing import Any, Optional
 
@@ -272,9 +272,9 @@ class KanidmAdminToken:
                     "service-account",
                     "api-token",
                     "generate",
-                    "--rw",
                     "sp.selfprivacy-api.service-account",
                     "kanidm_service_account_token",
+                    "--readwrite",
                 ]
 
                 proc = await asyncio.create_subprocess_exec(
@@ -304,12 +304,11 @@ class KanidmAdminToken:
     async def reset_idm_admin_password() -> str:
         command = [
             "kanidmd",
+            "scripting",
             "recover-account",
+            "idm_admin",
             "-c",
             "/etc/kanidm/server.toml",
-            "idm_admin",
-            "-o",
-            "json",
         ]
 
         try:
@@ -332,13 +331,19 @@ class KanidmAdminToken:
 
         output = stdout.decode(errors="replace")
 
-        regex_pattern = r'"password":"([^"]+)"'
-        match = re.search(regex_pattern, output)
-        if match:
-            new_kanidm_admin_password = match.group(
-                1
-            )  # we have many non-JSON strings in output
-        else:
+        try:
+            response = json.loads(output)
+        except json.JSONDecodeError as error:
+            raise KanidmDidNotReturnAdminPassword(
+                command=" ".join(command),
+                output=output,
+            ) from error
+
+        new_kanidm_admin_password = response.get("output")
+        if (
+            not isinstance(new_kanidm_admin_password, str)
+            or not new_kanidm_admin_password
+        ):
             raise KanidmDidNotReturnAdminPassword(
                 command=" ".join(command),
                 output=output,
